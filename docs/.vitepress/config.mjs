@@ -31,17 +31,23 @@ export default defineConfig({
     siteTitle: 'coban',
     search: { provider: 'local' },
     nav: [
+      { text: 'Getting started', link: '/getting-started' },
       { text: 'Usage', link: '/usage' },
       { text: 'Configuration', link: '/configuration' },
       { text: 'Runtimes', link: '/runtimes' },
       { text: 'Panel', link: '/panel' },
       { text: 'Troubleshooting', link: '/troubleshooting' },
       { text: 'Development', link: '/development' },
+      { text: 'GitHub and gh', link: '/github' },
     ],
     sidebar: [
       {
         text: 'Guides',
         items: [
+          { text: 'Getting started', link: '/getting-started' },
+          { text: 'GitHub and gh', link: '/github' },
+          { text: 'Known issues', link: 'https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue' },
+          { text: 'Contributing', link: '../CONTRIBUTING.md' },
           { text: 'Usage', link: '/usage' },
           { text: 'Configuration', link: '/configuration' },
           { text: 'Agents', link: '/agents' },

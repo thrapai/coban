@@ -2,7 +2,7 @@
 
 # Çoban
 
-Early preview: expect rough edges. See [known issues](docs/known-issues.md).
+Early preview: expect rough edges. See [known issues](https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue).
 
 Run coding agents in parallel from one Claude Code session, with a Git worktree for each task.
 
@@ -13,14 +13,8 @@ In Albanian, *çoban* means herdsman.
 
 ## Requirements
 
-- Linux or WSL2, Git, tmux, Python 3.11 or newer, uv, and Bash on your PATH for launch.
-- Claude Code (`claude`) on your PATH for Çoban, signed in to Claude or configured
-  with an API key. Sandboxed Claude Code sheep also need `bubblewrap` and `socat`.
-- Install the CLI for each sheep runtime you use. Codex sheep need `codex` on your
-  PATH, signed in with ChatGPT or configured with an OpenAI API key. Any runtime
-  can fill any sheep role. See [runtime setup](https://github.com/thrapai/coban/blob/master/docs/runtimes.md).
-- GitHub PR mode requires an authenticated `gh` CLI and a GitHub `origin` remote.
-  The default local merge mode works with a local Git checkout alone.
+See the [getting started guide](docs/getting-started.md#requirements) for the
+full requirements and runtime details.
 
 CLI versions checked for this guide were Claude Code 2.1.337 and Codex 0.174.0.
 Coban starts with local access. With an eligible Claude subscription, set
@@ -69,19 +63,22 @@ starts the reviewer if they pass. Once review clears the task, you can ask
 
 ## Where next
 
+- [Getting started](docs/getting-started.md) for installation, the first workspace and first task.
+- [GitHub and gh](docs/github.md) for pull requests and safe GitHub CLI use.
 - [Usage](https://github.com/thrapai/coban/blob/master/docs/usage.md) for projects,
   tasks, the [tmux side panel](https://github.com/thrapai/coban/blob/master/docs/panel.md)
   and [token usage](https://github.com/thrapai/coban/blob/master/docs/usage.md#token-usage).
 - [Configuration](https://github.com/thrapai/coban/blob/master/docs/configuration.md) for agents, file claims and permission rules.
 - [Runtimes](https://github.com/thrapai/coban/blob/master/docs/runtimes.md) for Claude Code, Codex and other CLIs.
 - [Development](https://github.com/thrapai/coban/blob/master/docs/development.md) to contribute or run the checks.
+- [Contributing](CONTRIBUTING.md) for the fork-based contribution flow.
 - [Documentation index](https://github.com/thrapai/coban/blob/master/docs/README.md) to find a guide by task.
 
 ## Project status
 
 Coban is an early-stage, single-maintainer project. Codex Remote Control is
 experimental. Report bugs with `coban report bug` (or use [GitHub Issues](https://github.com/thrapai/coban/issues))
-with your OS, CLI versions and steps to reproduce. See [known issues](docs/known-issues.md)
+with your OS, CLI versions and steps to reproduce. See [known issues](https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue)
 before filing a report.
 
 ## Safety and disclaimers

@@ -9,13 +9,14 @@ hero: false
       <span class="badge">çoban · Albanian for herdsman</span>
       <h1>A shepherd for your<br><span>AI coding agents</span></h1>
       <p>Run coding agents in parallel from one Claude Code session, with a Git worktree for each task. One workspace, many projects, your agents, your rules.</p>
-      <div class="hero-actions"><a href="#quick-start">Get started</a><a href="#how">How it works</a><a href="https://github.com/thrapai/coban">View on GitHub</a></div>
+      <div class="hero-actions"><a href="/coban/getting-started">Get started</a><a href="#how">How it works</a><a href="https://github.com/thrapai/coban">View on GitHub</a></div>
     </div>
     <div id="quick-start" class="terminal">
       <div class="terminal-head">Quick start</div>
-      <pre><span>$</span> uv tool install coban
+      <pre><span>$</span> uv tool install git+https://github.com/thrapai/coban
 <span>$</span> coban init ~/coban-ws
 <span>$</span> cd ~/coban-ws
+<span>$</span> coban doctor
 <span>$</span> coban up
 Workspace ready at ~/coban-ws
 Çoban opens in tmux · Bubi is watching</pre>
@@ -61,7 +62,7 @@ Workspace ready at ~/coban-ws
 
 <section class="home-section">
   <div class="requirements">
-    <div><h2>What you need</h2><ul><li>Linux or WSL2, Git, tmux, Python 3.11+, uv</li><li>Claude Code signed in, for Çoban</li><li>The CLI of each sheep runtime you use, such as <code>codex</code></li><li>Optional: an authenticated <code>gh</code> for GitHub PR mode</li></ul></div>
+    <div><h2>What you need</h2><p>Linux or WSL2, Git, tmux, Python 3.11+, uv, and signed-in Claude Code. You also need the CLI for each sheep runtime you use. <a href="/coban/getting-started#requirements">See all requirements →</a></p></div>
     <div class="safety"><h2>Agents run commands on your machine</h2><p>Bubi can approve prompts that match your <code>prompts.approve</code> rules. Review those rules, keep commits and backups, and follow your AI providers’ terms. Coban is early-stage, single-maintainer software.</p><a href="configuration#sheep-permission-prompts">Safety and security →</a></div>
   </div>
 </section>

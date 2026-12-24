@@ -1,7 +1,6 @@
 # Contributing
 
-Thank you for helping improve Coban. Keep changes focused and generic so they work
-for users outside your own projects.
+Thank you for helping improve Coban. Keep changes focused.
 
 ## Report a problem or idea
 
@@ -19,16 +18,40 @@ keys, tokens, private workspace contents or full agent prompts.
 
 ## Propose a change
 
-1. Read the [development guide](docs/development.md) and [AGENTS.md](AGENTS.md).
-2. Branch from `master`.
-3. Keep each pull request to one concern. Use a Conventional Commit title, such as
+1. Fork `https://github.com/thrapai/coban` on GitHub, then clone your fork.
+2. Add the upstream repository and enter the clone:
+
+   ```sh
+   git remote add upstream https://github.com/thrapai/coban.git
+   cd coban
+   ```
+
+3. Install Coban from the clone and register it in a Coban workspace:
+
+   ```sh
+   uv tool install --reinstall .
+   cd ~/coban-ws
+   coban project add ~/src/coban
+   ```
+
+4. Read the [development guide](docs/development.md) and [AGENTS.md](AGENTS.md).
+5. Sync your clone, then create a branch from `master`:
+
+   ```sh
+   git pull upstream master
+   git switch -c docs/my-change
+   ```
+
+6. Keep each pull request to one concern. Use a Conventional Commit title, such as
    `docs(readme): clarify setup`.
-4. Run the checks in the [development guide](docs/development.md#checks) before
+7. Run the checks in the [development guide](docs/development.md#checks) before
    pushing.
 
-Coban must stay generic. Do not put names from your projects, paths or employers in
-code, tests, docs or commit messages. Push your branch and open a pull request; never
-push to `master`.
+Push the branch to your fork, then open a
+pull request against `thrapai/coban`'s `master`; never push to `master`.
+
+When you need to catch up later, run `git pull upstream master`, resolve any
+conflicts, and push the updated branch to your fork.
 
 ## Develop Coban with Coban
 
