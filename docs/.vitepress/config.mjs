@@ -39,6 +39,9 @@ export default defineConfig({
       { text: 'Troubleshooting', link: '/troubleshooting' },
       { text: 'Development', link: '/development' },
       { text: 'GitHub and gh', link: '/github' },
+      { text: 'Agents', link: '/agents' },
+      { text: 'Known issues', link: 'https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue' },
+      { text: 'Contributing', link: 'https://github.com/thrapai/coban/blob/master/CONTRIBUTING.md' },
     ],
     sidebar: [
       {
@@ -47,7 +50,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/getting-started' },
           { text: 'GitHub and gh', link: '/github' },
           { text: 'Known issues', link: 'https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue' },
-          { text: 'Contributing', link: '../CONTRIBUTING.md' },
+          { text: 'Contributing', link: 'https://github.com/thrapai/coban/blob/master/CONTRIBUTING.md' },
           { text: 'Usage', link: '/usage' },
           { text: 'Configuration', link: '/configuration' },
           { text: 'Agents', link: '/agents' },

@@ -5,7 +5,7 @@ running and a local project ready for its first task.
 
 ## Requirements
 
-- Linux or WSL2, Git, tmux, Python 3.11 or newer, and uv.
+- Linux or WSL2, Bash, Git, tmux, Python 3.11 or newer, and uv.
 - Claude Code (`claude`) on your PATH, signed in to Claude or configured with an
   API key. Sandboxed Claude Code sheep also need `bubblewrap` and `socat`.
 - The CLI for each sheep runtime you use. Codex sheep need `codex` on your PATH,
@@ -58,6 +58,7 @@ Use `coban up --detach` to leave it running without attaching to tmux. Use
 From another terminal, register an existing local checkout:
 
 ```sh
+cd ~/coban-ws
 coban project add /path/to/your/repository --name my-project
 coban project list
 ```

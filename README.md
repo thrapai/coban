@@ -13,8 +13,10 @@ In Albanian, *çoban* means herdsman.
 
 ## Requirements
 
-See the [getting started guide](docs/getting-started.md#requirements) for the
-full requirements and runtime details.
+- Linux or WSL2, Bash, Git, tmux, Python 3.11+, and uv.
+- Claude Code on your PATH, signed in or configured with an API key.
+- See the [getting started guide](docs/getting-started.md#requirements) for
+  runtime details and optional tools.
 
 CLI versions checked for this guide were Claude Code 2.1.337 and Codex 0.174.0.
 Coban starts with local access. With an eligible Claude subscription, set

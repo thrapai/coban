@@ -11,14 +11,14 @@ Use the official GitHub CLI package source. On Debian or Ubuntu, follow the
 add GitHub's apt repository, then install `gh`:
 
 ```sh
-(type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \\
-  && sudo mkdir -p -m 755 /etc/apt/keyrings \\
-  && out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \\
-  && cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \\
-  && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \\
-  && sudo mkdir -p -m 755 /etc/apt/sources.list.d \\
-  && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \\
-  && sudo apt update \\
+(type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
+  && sudo mkdir -p -m 755 /etc/apt/keyrings \
+  && out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  && cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+  && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+  && sudo mkdir -p -m 755 /etc/apt/sources.list.d \
+  && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+  && sudo apt update \
   && sudo apt install gh -y
 ```
 
@@ -53,7 +53,8 @@ helper for authenticated hosts.
 - With `merge.strategy: pr`, `coban merge` pushes the task branch and opens a
   pull request on the project's `origin` remote.
 - `coban report bug`, `coban report feature` and `coban report question` can
-  continue to GitHub to file feedback after showing you the draft.
+  continue to GitHub to file feedback after showing you the draft. Without a
+  signed-in `gh`, Coban gives you a link to a prefilled GitHub form instead.
 
 Local merge mode does not need `gh`.
 
