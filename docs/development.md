@@ -81,6 +81,7 @@ boundaries:
 | --- | --- | --- |
 | `core/agents` | `AgentService` | Agent definitions |
 | `core/dispatch` | `DispatchService` | Capacity, claims and task dispatch |
+| `core/feedback` | `FeedbackService` | Redacted feedback drafts and GitHub issue submission |
 | `core/hooks` | `HookService` | Agent hook events and lifecycle updates |
 | `core/inbox` | `InboxService` | Questions, replies, barks and delivery |
 | `core/mcp` | `McpService` | MCP session and tool dispatch |

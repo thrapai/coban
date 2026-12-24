@@ -328,8 +328,9 @@ confirming. Avoid pasting transcripts, task bodies, code, or credentials into th
 input fields.
 
 After confirmation, Coban uses an authenticated GitHub CLI to create the issue. If
-`gh` is unavailable or signed out, Coban gives you a prefilled GitHub form and opens it
-when a browser is available. You submit the form on GitHub.
+`gh` is unavailable or signed out, Coban provides a link to a prefilled GitHub form.
+The CLI opens the form when a browser is available. Çoban shares the link for you to
+open. You submit the form on GitHub.
 
 Use `--dry-run` to print the draft only, or `coban report --dry-run` to print just the
 environment block for a GitHub issue form. Use `--description -` to read a multiline

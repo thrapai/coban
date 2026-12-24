@@ -113,7 +113,7 @@ def report(
 
     Show the owner the full title and body and ask for an explicit yes before calling again
     with the same fields and the returned confirmation code. If a changed preview is returned,
-    show it and ask again. Dry runs only return the draft.
+    show it and ask again. Dry runs only return the draft. Share the returned URL with the owner.
     """
     draft = FeedbackService.draft(kind, title, description, happened, expected, steps)
     if dry_run:
@@ -121,7 +121,6 @@ def report(
     if confirmation != draft.confirmation:
         return json.dumps({"status": "confirmation_required", **asdict(draft), "confirmation": draft.confirmation})
     submission = FeedbackService.submit(draft)
-    FeedbackService.open_form(submission)
     return json.dumps(asdict(submission))
 
 

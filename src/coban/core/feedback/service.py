@@ -38,9 +38,10 @@ _SECRET = (
     rf"|--(?:api-key|token|password|secret)\s+{_SECRET_VALUE}"
     r"|\b(?:gh[pousr]_|github_pat_|glpat-|npm_|pypi-|sk[-_]|xox[baprs]-|AIza|AKIA|ASIA)[\w-]{8,}"
     r"|\beyJ[\w-]+(?:\.[\w-]+){1,2}\b"
-    r"|\b[\w.+%-]+@[\w.-]+\.[a-z]{2,}\b"
 )
-_OPAQUE = r"(?<![\w-])[A-Za-z0-9_+/=-]{32,}(?![\w-])"
+_EMAIL = r"\b[\w.+%-]+@[\w.-]+\.[a-z]{2,}\b"
+# shortcut: unlabeled tokens use a conservative heuristic, add explicit patterns for new credential formats.
+_OPAQUE = r"(?<![\w-])(?:[a-f0-9]{32,}|(?=[a-z0-9]*[a-z])(?=[a-z0-9]*[0-9])[a-z0-9]{32,})(?![\w-])"
 _CONTROL = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 _VERSION = re.compile(r"\b\d+(?:\.\d+)+(?:[a-z]\d*|-[a-zA-Z0-9.]+)?\b")
 _GITHUB_REPO = re.compile(r"https://github\.com/([a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+)/?")
@@ -152,9 +153,12 @@ class _Environment:
             replacements[home.casefold()] = "~"
         if self.workspace:
             replacements[str(self.workspace.root).casefold()] = "[workspace]"
+        project_urls: list[str] = []
         if self.config and self.workspace:
             for index, project in enumerate(self.config.projects, start=1):
                 alias = f"project-{index}"
+                if project.url:
+                    project_urls.append(project.url.casefold())
                 for value in (project.name, project.path, project.url):
                     if value:
                         replacements[value.casefold()] = alias
@@ -166,14 +170,20 @@ class _Environment:
                 if path.is_relative_to(home_path):
                     replacements[f"~/{path.relative_to(home_path)}".casefold()] = alias
         known = "|".join(re.escape(value) for value in sorted(replacements, key=len, reverse=True))
-        pattern = re.compile(rf"{_SECRET}|(?P<known>(?<![\w@-])(?:{known})(?![\w@-]))|{_OPAQUE}", re.IGNORECASE)
+        # A Git SSH URL starts like an email, and an email can start with the local username.
+        urls = "|".join(re.escape(url) for url in sorted(project_urls, key=len, reverse=True))
+        project_pattern = rf"(?P<project_url>(?<![\w@-])(?:{urls})(?![\w@-]))|" if urls else ""
+        pattern = re.compile(
+            rf"{_SECRET}|{project_pattern}{_EMAIL}|(?P<known>(?<![\w-])(?:{known})(?![\w-]))|{_OPAQUE}",
+            re.IGNORECASE,
+        )
         return pattern, replacements
 
 
 def _redact(text: str, pattern: re.Pattern[str], replacements: dict[str, str]) -> str:
     clean = _CONTROL.sub("", text.replace("\r\n", "\n").replace("\r", "\n"))
     return pattern.sub(
-        lambda match: replacements.get(match[0].casefold(), "[redacted]") if match["known"] else "[redacted]",
+        lambda match: replacements.get(match[0].casefold(), "[redacted]") if match.lastgroup else "[redacted]",
         clean,
     )
 

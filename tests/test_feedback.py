@@ -20,6 +20,7 @@ from coban.core.errors import UserInputError
 from coban.core.feedback.service import FeedbackService, ReportKind
 
 TEST_REPOSITORY = "https://github.com/example-org/example-repo"
+SSH_PROJECT_URL = "git@github.com:example-org/internal-api.git"
 
 
 @pytest.fixture
@@ -45,7 +46,7 @@ def report_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transpor
     workspace = tmp_path / "workspace"
     workspace.mkdir()
     (workspace / "coban.yaml").write_text(yaml.safe_dump({
-        "projects": [{"name": "secret-project", "path": str(project)}],
+        "projects": [{"name": "secret-project", "path": str(project), "url": SSH_PROJECT_URL}],
         "profiles": {"standard": {"runtime": "codex"}},
         "defaults": {"worker": "standard"},
     }))
@@ -73,11 +74,13 @@ def report_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transpor
     return home
 
 
-@pytest.mark.parametrize(("private", "replacement"), [
+@pytest.mark.parametrize(("original", "replacement"), [
     ("{home}/notes", "~/notes"),
     ("private-user", "[redacted]"),
     ("PRIVATE-HOST.example.test", "[redacted]"),
     ("private-host", "[redacted]"),
+    ("private-user@private-host:~/x$ coban up", "[redacted]@[redacted]:~/x$ coban up"),
+    ("private-user@private-host.example.test", "[redacted]"),
     ("maintainer@example.test", "[redacted]"),
     ("access_token=short-value", "[redacted]"),
     ("--api-key short-value", "[redacted]"),
@@ -85,18 +88,23 @@ def report_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transpor
     (r'"api_key": "contains an \"escaped\" quote"', "[redacted]"),
     ("Authorization: Bearer abc+123==", "[redacted]"),
     ("ghp_example1234567890", "[redacted]"),
+    ("0123456789abcdef0123456789abcdef", "[redacted]"),
+    ("h3C2fd1SZUoK0YL8dA9f1XuP6g3sK2Tf", "[redacted]"),
     ("-----BEGIN PRIVATE KEY-----\nkey material\n-----END PRIVATE KEY-----", "[redacted]"),
     ("secret-project", "project-1"),
+    (SSH_PROJECT_URL, "project-1"),
     ("{home}/src/secret-project/subdir", "project-1/subdir"),
     ("~/src/secret-project/subdir", "project-1/subdir"),
+    ('File "/x/lib/python3.12/site-packages/coban/core/sheep/service.py", line 12', None),
+    ("test_delete_rejects_target_used_by_run", None),
 ])
-def test_report_redacts_every_field(report_environment: Path, private: str, replacement: str) -> None:
-    private = private.format(home=report_environment)
-    draft = FeedbackService.draft(ReportKind.BUG, private, private, private, private, private)
-    assert draft.title == replacement
-    assert private not in draft.body
+def test_report_redacts_every_field(report_environment: Path, original: str, replacement: str | None) -> None:
+    original = original.format(home=report_environment)
+    draft = FeedbackService.draft(ReportKind.BUG, original, original, original, original, original)
+    expected = original if replacement is None else replacement
+    assert draft.title == expected
     for heading in ("Description", "What happened", "What was expected", "Steps to reproduce"):
-        assert f"### {heading}\n\n{replacement}\n" in draft.body
+        assert f"### {heading}\n\n{expected}\n" in draft.body
 
 
 def test_environment_only_uses_version_numbers_and_diagnostic_names(report_environment: Path) -> None:
@@ -212,11 +220,10 @@ def test_mcp_requires_confirmation_for_the_exact_preview(
     dry_run = json.loads(mcp_server.report(**arguments, dry_run=True, confirmation=draft["confirmation"]))
     assert dry_run["status"] == "preview"
     monkeypatch.setattr("shutil.which", lambda _: None)
-    transports[1].side_effect = None
-    transports[1].return_value = False
     submitted = json.loads(mcp_server.report(**arguments, confirmation=draft["confirmation"]))
     assert submitted["status"] == "open_form"
     assert parse_qs(urlsplit(submitted["url"]).query)["body"] == [draft["body"]]
+    transports[1].assert_not_called()
 
 
 def test_failed_create_reports_uncertainty_without_replaying(
