@@ -75,25 +75,16 @@ and the sidebar rings the terminal bell so tmux flags the pane.
 
 ## Handoff keys
 
-With the panel and `ui.handoff` enabled, a large chat adds a context warning
-for Çoban. Press the tmux prefix (`Ctrl-b` by default), then `H` or `h`,
-when you are ready to hand off. Çoban runs `coban handoff write` (or
-`write_handoff`) to generate `memory/session-handoff.md` from live workspace
-state, fills in its own sections, and runs `scripts/handoff.sh ready`. That
-runs `coban handoff check` and refuses to arm `/clear` if any required section
-is empty, a named draft file is missing on disk, or the handoff is older than
-the latest Çoban message. Once the check passes, the chat clears when that
-handoff turn ends. If you have sent a message, Coban saves your last message
-and any reply in `.cache/handoff-exchange.txt`. The new session quotes the
-saved text first, then resumes from `memory/session-handoff.md`. If there is no
-owner message to carry over, it resumes directly from
-`memory/session-handoff.md`.
+New workspaces enable handoff by default. With `ui.handoff` enabled, press
+`Ctrl-b H` (or `h`) to request a handoff. The context threshold also requests
+one. Çoban saves decisions in flight, draft paths, next steps, and owner
+reminders in `memory/session-handoff.md`, then runs `scripts/handoff.sh ready`.
 
-If the clear pauses, press `Ctrl-b K` (or `k`) to retry once the prompt is
-idle. `coban up` refreshes the packaged handoff scripts. If you later
-disable the panel or handoff, restore those keys on the running tmux server.
+When the turn ends, Coban checks the notes and refreshes the tasks, sheep,
+owner asks, inbox, and project status from live state. It then starts a fresh
+Claude Code session in the same pane with a resume prompt. If an owner exchange
+was saved in `.cache/handoff-exchange.txt`, the new session quotes it first.
 
-For handoff troubleshooting, see `.cache/handoff.log` in the workspace. Coban
-keeps about 200 KB of timestamped steps, including the last 15 pane lines when
-an idle check fails. Çoban sees the last clear failure on its next prompt, and
-a successful handoff clears the failure notice.
+The sidebar shows handoff progress and any failure reason. `Ctrl-b K` (or `k`)
+retries a fresh handoff immediately. For details, see `.cache/handoff.log`.
+`coban up` refreshes the packaged handoff scripts.

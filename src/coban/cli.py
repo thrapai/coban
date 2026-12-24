@@ -1143,9 +1143,9 @@ def setup_codex(
 
 @handoff_app.command("write")
 def handoff_write(
-    what: Annotated[str | None, typer.Option("--what", help="What we were doing.")] = None,
+    what: Annotated[str | None, typer.Option("--what", help="Decisions in flight.")] = None,
     drafts: Annotated[str | None, typer.Option("--drafts", help="Drafts in play with file paths.")] = None,
-    questions: Annotated[str | None, typer.Option("--questions", help="Open questions to the owner.")] = None,
+    questions: Annotated[str | None, typer.Option("--questions", help="Questions to include in reminders.")] = None,
     next_steps: Annotated[str | None, typer.Option("--next", help="Immediate next steps.")] = None,
     reminders: Annotated[str | None, typer.Option("--reminders", help="Dated reminders.")] = None,
 ) -> None:
@@ -1173,6 +1173,32 @@ def handoff_check(
     for problem in result.problems:
         err.print(f"[red]✗[/red] {escape(problem)}")
     raise typer.Exit(1)
+
+
+@handoff_app.command("_run", hidden=True)
+def handoff_transition(
+    action: str,
+    expected: Annotated[str, typer.Option()] = "",
+    transcript: Annotated[Path | None, typer.Option()] = None,
+) -> None:
+    """Run handoff steps from workspace helpers."""
+    c = ctx()
+    if action in ("prepare", "automatic"):
+        if prompt := HandoffService.prepare(c, automatic=action == "automatic"):
+            typer.echo(prompt)
+    elif action == "ready":
+        say(HandoffService.ready(c))
+    elif action == "on-stop":
+        try:
+            payload = json.load(sys.stdin)
+        except ValueError:
+            payload = {}
+        path = payload.get("transcript_path") if isinstance(payload, dict) else None
+        HandoffService.on_stop(c, Path(path) if isinstance(path, str) and path else None)
+    elif action == "restart":
+        HandoffService.restart(c, expected=expected, transcript=transcript)
+    else:
+        raise UserInputError(f"Unknown handoff action: {action}")
 
 
 # ------------------------------------------------------------------ plumbing

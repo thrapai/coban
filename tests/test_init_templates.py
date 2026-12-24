@@ -21,8 +21,8 @@ def test_init_ships_executable_helpers_and_enables_the_panel(tmp_path: Path) -> 
     assert json.loads((root / ".claude/settings.json").read_text()) == {}
     instructions = (root / "CLAUDE.md").read_text()
     assert all(helper not in instructions for helper in ("flock-panel.sh", "handoff.sh"))
-    assert not workspace.config.ui.owner_asks
-    assert not workspace.config.ui.handoff
+    assert workspace.config.ui.owner_asks
+    assert workspace.config.ui.handoff
     assert workspace.config.ui.panel
     assert not workspace.config.ui.panel_usage
     assert workspace.config.ui.panel_bell
@@ -30,7 +30,10 @@ def test_init_ships_executable_helpers_and_enables_the_panel(tmp_path: Path) -> 
 
 def test_existing_workspace_can_disable_the_panel(tmp_path: Path) -> None:
     (tmp_path / "coban.yaml").write_text("ui: {panel: false}\n")
-    assert not Workspace(tmp_path).config.ui.panel
+    ui = Workspace(tmp_path).config.ui
+    assert not ui.panel
+    assert not ui.owner_asks
+    assert not ui.handoff
 
 
 def test_claude_statusline_caches_limits_and_prints_summary(tmp_path: Path) -> None:

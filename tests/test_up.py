@@ -276,7 +276,6 @@ def test_up_opens_flock_panel_once(
         elif args[0] == str(handoff_script):
             assert args == [str(handoff_script), "bind"]
             assert kwargs["env"]["TMUX"] == "/tmp/coban-test-socket,123,$0"
-            assert kwargs["env"]["COBAN_UI_OWNER_ASKS"] == "0"
         elif "display-message" in args:
             output = "160" if "#{window_width}" in args else "/tmp/coban-test-socket,123,$0"
         elif "new-window" in args:
@@ -406,9 +405,9 @@ def test_up_loads_only_opted_in_ui_hooks(
         payload = json.dumps({"transcript_path": str(transcript)})
         result = run(["sh", "-c", f"{exports}\n{command}"], input=payload, text=True,
                      capture_output=True, check=True, env=environment)
-        assert result.stdout == (
-            "Context is at 1,250 tokens (limit 1,250). The owner can press Ctrl-b H to hand off.\n"
-        )
+        assert result.stdout.startswith("Context is at 1,250 tokens (limit 1,250). 🧹 Handoff before restarting:")
+        assert "scripts/handoff.sh ready" in result.stdout
+        assert (ctx.ws.root / ".cache/handoff-ready.asked").is_file()
         result = run(["sh", "-c", f"{exports}\n{command}"], input=payload, text=True,
                      capture_output=True, check=True, env={**environment, "COBAN_HANDOFF_TOKENS": "1251"})
         assert not result.stdout
@@ -446,6 +445,7 @@ def test_up_resumes_latest_hook_session_and_down_collects_all(
 def test_up_loads_packaged_skill_and_role(
     ctx: Ctx, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, zipped: bool,
 ) -> None:
+    ctx.ws.edit_config(lambda config: config["ui"].update(handoff=False))
     if zipped:
         import zipfile
 

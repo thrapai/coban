@@ -15,9 +15,9 @@ from coban.cli import app
 from coban.core.asks.service import AskService
 from coban.core.context import Ctx
 from coban.core.handoff.service import (
+    AUTO_SECTIONS,
     COBAN_SECTIONS,
     HANDOFF_REL_PATH,
-    REQUIRED_SECTIONS,
     HandoffService,
 )
 from coban.core.inbox.approvals import ApprovalRequest
@@ -110,7 +110,7 @@ def test_write_populates_tasks_sheep_asks_inbox_and_project_sync(ctx: Ctx, tmp_p
     assert path == ctx.ws.root / HANDOFF_REL_PATH
     text = path.read_text(encoding="utf-8")
 
-    for heading in REQUIRED_SECTIONS:
+    for heading in (*AUTO_SECTIONS, *COBAN_SECTIONS):
         assert f"## {heading}" in text
     assert f"T-{first.id}" in text and "Build handoff" in text
     assert f"T-{second.id}" in text and f"after T-{first.id}" in text
@@ -148,7 +148,7 @@ def test_check_fails_on_missing_and_empty_sections(ctx: Ctx) -> None:
     assert not result.ok
     assert "Required section is empty: What we were doing" in result.problems
     assert "Missing required section: Next steps" in result.problems
-    assert "Missing required section: Projects" in result.problems
+    assert not any("Projects" in problem for problem in result.problems)
 
 
 @pytest.mark.parametrize("drafts_body, expected_error", [
@@ -227,7 +227,7 @@ def test_check_allows_inflight_ready_call_after_intervening_prompt(
         },
         {
             "type": "user", "timestamp": now - 40,
-            "message": {"content": "🧹 Handoff before /clear: run coban handoff write."},
+            "message": {"content": "🧹 Handoff before restarting: run coban handoff write."},
         },
         {"type": "user", "timestamp": now - 30, "message": {"content": intervening_prompt}},
         {
@@ -298,7 +298,7 @@ def test_check_allows_completed_tool_calls_between_write_and_ready(
         },
         {
             "type": "user", "timestamp": now - 40,
-            "message": {"content": "🧹 Handoff before /clear: run coban handoff write."},
+            "message": {"content": "🧹 Handoff before restarting: run coban handoff write."},
         },
         {
             "type": "assistant", "timestamp": now - 20,
@@ -465,11 +465,13 @@ def test_cli_and_mcp_handoff_write_and_check(ctx: Ctx, monkeypatch: pytest.Monke
     mcp_wrote = mcp_server.write_handoff(
         what_we_were_doing="Implementing handoff checks.",
         drafts="- None",
-        open_questions="- None",
+        open_questions="- Which channel should we ship to?",
         next_steps="- Run full test suite.",
         reminders="- 2026-12-31: Review year-end tasks.",
     )
     assert str(HANDOFF_REL_PATH) in mcp_wrote
+    notes = HandoffService.handoff_path(ctx).read_text()
+    assert "### Questions for the owner\n\n- Which channel should we ship to?" in notes
     mcp_checked = json.loads(mcp_server.check_handoff())
     assert mcp_checked["ok"] is True
     assert mcp_checked["problems"] == []

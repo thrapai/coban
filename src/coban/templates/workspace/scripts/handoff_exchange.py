@@ -4,9 +4,11 @@ import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-HANDOFF_PROMPT = "🧹 Handoff before /clear:"
+HANDOFF_PROMPT = "🧹 Handoff before restarting:"
+_LEGACY_HANDOFF_PROMPT = "🧹 Handoff before /clear:"
 _AUTOMATED_PROMPTS = (
     HANDOFF_PROMPT,
+    _LEGACY_HANDOFF_PROMPT,
     "Quote .cache/handoff-exchange.txt verbatim first.",
     "Resume from memory/session-handoff.md",
     "Resume from session-handoff memory",
@@ -85,21 +87,22 @@ def _atomic_write(directory: Path, name: str, content: str) -> None:
             temporary.unlink(missing_ok=True)
 
 
-def stage_exchange(cache: Path, payload: dict[str, object]) -> None:
-    """Stage the transcript path and latest exchange for the manual prepare step."""
+def stage_exchange(cache: Path, payload: dict[str, object], *, automatic: bool = False) -> bool:
+    """Stage the transcript path and latest exchange when a handoff starts."""
     prompt, transcript = payload.get("prompt"), payload.get("transcript_path")
     if (
-        not isinstance(prompt, str) or not prompt.startswith(HANDOFF_PROMPT)
+        not (automatic or isinstance(prompt, str) and prompt.startswith((HANDOFF_PROMPT, _LEGACY_HANDOFF_PROMPT)))
         or not (cache / "handoff-ready.asked").is_file()
         or not isinstance(transcript, str) or not transcript
     ):
-        return
+        return False
     _atomic_write(cache, "handoff-transcript", f"{transcript}\n")
     exchange = last_exchange(Path(transcript))
     if exchange is None:
-        return
+        return True
     owner, reply = exchange
     content = f"Owner\n\n{owner}\n"
     if reply:
         content += f"\nÇoban\n\n{reply}\n"
     _atomic_write(cache, "handoff-exchange.pending", content)
+    return True

@@ -14,6 +14,7 @@ from rich.text import Text
 from coban.core.asks.models import OwnerAsk
 from coban.core.asks.service import AskService
 from coban.core.context import Ctx
+from coban.core.handoff.service import HandoffService
 from coban.core.inbox.service import InboxService
 from coban.core.profiles.service import ProfileService
 from coban.core.report.models import StatusTask, StatusView
@@ -164,6 +165,7 @@ class SidebarSnapshot:
     panel_usage_enabled: bool
     panel_bell: bool
     clock: str
+    handoff: str = ""
 
     @property
     def you_count(self) -> int:
@@ -499,6 +501,7 @@ def load_snapshot(
         panel_usage_enabled=ui.panel_usage,
         panel_bell=ui.panel_bell,
         clock=time.strftime("%H:%M", stamp),
+        handoff=HandoffService.status(ctx) if ui.handoff else "",
     )
 
 
@@ -579,7 +582,12 @@ def render_header(snapshot: SidebarSnapshot, width: int) -> Text:
 
     bottom = Text(f"╰{'─' * inner}╯", style=STYLE_CYAN)
     out = Text()
-    for index, line in enumerate((top, _frame(row1), _frame(row2), _frame(row3), bottom)):
+    lines = [top, _frame(row1), _frame(row2), _frame(row3)]
+    if snapshot.handoff:
+        style = STYLE_RED if snapshot.handoff.startswith("failed") else STYLE_CYAN
+        lines.append(_frame(Text(f" Handoff {snapshot.handoff}", style=style)))
+    lines.append(bottom)
+    for index, line in enumerate(lines):
         if index:
             out.append("\n")
         out.append_text(line)

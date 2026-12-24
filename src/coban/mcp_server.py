@@ -491,7 +491,10 @@ def write_handoff(
     next_steps: str | None = None,
     reminders: str | None = None,
 ) -> str:
-    """Write memory/session-handoff.md from coban state plus Çoban's handoff sections."""
+    """Write live state and Çoban's decisions, draft paths, next steps and owner reminders.
+
+    The what_we_were_doing argument holds decisions in flight. Open questions go in reminders.
+    """
     path = HandoffService.write(
         _c(),
         what_we_were_doing=what_we_were_doing,

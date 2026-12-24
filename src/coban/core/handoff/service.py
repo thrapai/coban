@@ -1,19 +1,25 @@
-"""Generate Çoban's session handoff from workspace state and verify it before /clear."""
+"""Save, verify and resume Çoban's session handoff."""
 
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import sys
+import time
+from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from pydantic import ValidationError
 
-from coban import gitops
+from coban import gitops, tmux
 from coban.config import ProjectDef
 from coban.core.asks.service import AskService
 from coban.core.context import Ctx
+from coban.core.errors import UserInputError
 from coban.core.handoff.models import HandoffCheckResult
 from coban.core.inbox.approvals import ApprovalRequest
 from coban.core.inbox.service import InboxService
@@ -22,9 +28,11 @@ from coban.core.sheep.service import SheepService
 from coban.core.tasks.service import TaskService
 from coban.core.usage import claude as claude_usage
 from coban.core.usage.service import UsageService
+from coban.locks import file_lock
 from coban.store import Rec, tid
 
 HANDOFF_REL_PATH = Path("memory/session-handoff.md")
+_READY_TTL = 3600
 
 AUTO_SECTIONS: tuple[str, ...] = (
     "Open tasks and live sheep",
@@ -35,16 +43,12 @@ AUTO_SECTIONS: tuple[str, ...] = (
 COBAN_SECTIONS: tuple[str, ...] = (
     "What we were doing",
     "Drafts in play",
-    "Open questions to the owner",
     "Next steps",
     "Reminders",
 )
-REQUIRED_SECTIONS: tuple[str, ...] = (*AUTO_SECTIONS, *COBAN_SECTIONS)
-
 _SECTION_PLACEHOLDERS: dict[str, str] = {
-    "What we were doing": "<!-- Summarize the active goal, recent decisions, and current context. -->",
+    "What we were doing": '<!-- List decisions in flight (or write "None"). -->',
     "Drafts in play": '<!-- List one draft per bullet, e.g. "- Summary: `scratch/draft.md`" (or write "None"). -->',
-    "Open questions to the owner": '<!-- List any open questions waiting on the owner (or write "None"). -->',
     "Next steps": "<!-- List the immediate next steps when resuming. -->",
     "Reminders": '<!-- List dated reminders, e.g. "2026-12-30: ..." (or write "None"). -->',
 }
@@ -332,11 +336,12 @@ def _has_tool_result(content: object) -> bool:
     )
 
 
-def _latest_coban_message_at(transcript: Path) -> float | None:
+def _latest_coban_message_at(transcript: Path, ready_at: float | None) -> float | None:
     previous_turn_ts: float | None = None
     current_turn_ts: float | None = None
     unresolved_tools: set[str] = set()
     ended_on_tool_result = False
+    ready_in_turn = False
     try:
         stream = transcript.open(encoding="utf-8")
     except OSError:
@@ -369,16 +374,29 @@ def _latest_coban_message_at(transcript: Path) -> float | None:
                     current_turn_ts = None
                     unresolved_tools.clear()
                     ended_on_tool_result = False
+                    ready_in_turn = False
             elif entry_type == "assistant" and message.get("model") != "<synthetic>":
                 ts = _parse_timestamp(entry.get("timestamp"))
                 if ts is not None:
                     current_turn_ts = ts if current_turn_ts is None else max(current_turn_ts, ts)
-                unresolved_tools.update(_tool_use_ids(content))
+                tools = _tool_use_ids(content)
+                unresolved_tools.update(tools)
+                if tools and ready_at is not None and isinstance(content, list):
+                    commands = [
+                        block.get("input", {}).get("command", "")
+                        for block in content
+                        if isinstance(block, dict) and block.get("type") == "tool_use"
+                        and block.get("name") == "Bash" and isinstance(block.get("input"), dict)
+                    ]
+                    ready_in_turn = (
+                        len(tools) == 1 and len(commands) == 1 and isinstance(commands[0], str)
+                        and bool(re.search(r"(?:^|[\s/])handoff\.sh\s+ready(?:\s|$)", commands[0]))
+                        and ts is not None and ts <= ready_at
+                    )
                 ended_on_tool_result = False
 
-    # While a turn is still in progress (e.g. during a handoff/check tool call),
-    # compare against Çoban's latest message before the prompt that opened it.
-    if current_turn_ts is None or unresolved_tools or ended_on_tool_result:
+    # The final reply after a successful ready call belongs to the handoff turn.
+    if current_turn_ts is None or unresolved_tools or ended_on_tool_result or ready_in_turn:
         return previous_turn_ts
     return current_turn_ts if previous_turn_ts is None else max(previous_turn_ts, current_turn_ts)
 
@@ -401,6 +419,76 @@ def _resolve_transcript(ctx: Ctx, transcript: Path | None) -> Path | None:
     return None
 
 
+def _atomic_write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(content)
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def _log(cache: Path, message: str) -> None:
+    log = cache / "handoff.log"
+    with file_lock(cache / "handoff.log.lock"):
+        log.touch(mode=0o600, exist_ok=True)
+        with log.open("ab") as stream:
+            stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+            stream.write(f"[{stamp}] {message}\n".encode())
+            size = stream.tell()
+        if size > 200_000:
+            with log.open("rb") as stream:
+                stream.seek(-200_000, os.SEEK_END)
+                stream.readline()
+                tail = stream.read().decode("utf-8", errors="replace")
+            _atomic_write(log, tail)
+
+
+def _state_path(ctx: Ctx) -> Path:
+    return ctx.ws.runtime_dir / "coban/handoff-state"
+
+
+def _set_state(ctx: Ctx, state: str, reason: str = "") -> None:
+    line = f"{state} — {' '.join(reason.split())}" if reason else state
+    _atomic_write(_state_path(ctx), f"{line}\n")
+    _log(ctx.ws.root / ".cache", line)
+
+
+def _fresh_marker(marker: Path) -> str:
+    try:
+        value = marker.read_text().strip()
+        return value if 0 <= time.time() - float(value) <= _READY_TTL else ""
+    except (FileNotFoundError, ValueError):
+        return ""
+
+
+def _pane(ctx: Ctx, origin: str = "") -> str:
+    panes = tmux.tmux("list-panes", "-t", InboxService.coban_target(ctx),
+                      "-F", "#{pane_id}\t#{pane_dead}\t#{pane_title}", check=False)
+    for line in panes.splitlines():
+        pane, dead, title = line.split("\t", 2)
+        if dead == "0" and title != "flock" and (not origin or origin == pane):
+            return pane
+    raise UserInputError("Çoban pane not found")
+
+
+def _display(message: str, pane: str = "") -> None:
+    target = ("-t", pane) if pane else ()
+    tmux.tmux("display-message", *target, "-d", "10000", "--", message, check=False)
+
+
+def _notes(reminders: str | None, questions: str | None) -> str:
+    pending = questions.strip() if questions else ""
+    parts = [reminders.strip()] if reminders and reminders.strip() else []
+    cleaned = _strip_comments(pending).casefold()
+    if cleaned and cleaned not in _NONE_SENTINELS:
+        parts.append(f"### Questions for the owner\n\n{pending}")
+    return "\n\n".join(parts)
+
+
 class HandoffService:
     """Own writing and validating Çoban's workspace handoff file."""
 
@@ -420,13 +508,15 @@ class HandoffService:
         reminders: str | None = None,
     ) -> Path:
         """Generate the handoff file from coban state plus optional Çoban-filled sections."""
-        coban_values = {
+        return HandoffService._write(ctx, {
             "What we were doing": what_we_were_doing,
             "Drafts in play": drafts,
-            "Open questions to the owner": open_questions,
             "Next steps": next_steps,
-            "Reminders": reminders,
-        }
+            "Reminders": _notes(reminders, open_questions),
+        })
+
+    @staticmethod
+    def _write(ctx: Ctx, coban_values: dict[str, str | None]) -> Path:
         auto_values = {
             "Open tasks and live sheep": _format_tasks_and_sheep(ctx),
             "Open owner asks": _format_owner_asks(ctx),
@@ -438,26 +528,16 @@ class HandoffService:
         for heading in AUTO_SECTIONS:
             blocks.append(f"## {heading}\n\n{auto_values[heading]}")
         for heading in COBAN_SECTIONS:
-            supplied = coban_values[heading]
+            supplied = coban_values.get(heading)
             body = supplied.strip() if supplied and supplied.strip() else _SECTION_PLACEHOLDERS[heading]
             blocks.append(f"## {heading}\n\n{body}")
-        content = "\n\n".join(blocks) + "\n"
-
         path = HandoffService.handoff_path(ctx)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
-            temporary = Path(stream.name)
-            try:
-                stream.write(content)
-                stream.close()
-                temporary.replace(path)
-            finally:
-                temporary.unlink(missing_ok=True)
+        _atomic_write(path, "\n\n".join(blocks) + "\n")
         return path
 
     @staticmethod
-    def check(ctx: Ctx, *, transcript: Path | None = None) -> HandoffCheckResult:
-        """Verify that the handoff file exists, has all sections filled, valid drafts, and is fresh."""
+    def check(ctx: Ctx, *, transcript: Path | None = None, ready_at: float | None = None) -> HandoffCheckResult:
+        """Verify that the handoff notes are complete and fresh and that draft files exist."""
         path = HandoffService.handoff_path(ctx)
         if not path.is_file():
             return HandoffCheckResult(
@@ -467,7 +547,7 @@ class HandoffService:
             )
         sections = _parse_sections(path.read_text(encoding="utf-8"))
         problems: list[str] = []
-        for heading in REQUIRED_SECTIONS:
+        for heading in COBAN_SECTIONS:
             if heading not in sections:
                 problems.append(f"Missing required section: {heading}")
             elif not _strip_comments(sections[heading]):
@@ -478,7 +558,157 @@ class HandoffService:
 
         transcript_path = _resolve_transcript(ctx, transcript)
         if transcript_path is not None and transcript_path.is_file():
-            latest_ts = _latest_coban_message_at(transcript_path)
+            latest_ts = _latest_coban_message_at(transcript_path, ready_at)
             if latest_ts is not None and path.stat().st_mtime < latest_ts:
                 problems.append(f"Handoff file {HANDOFF_REL_PATH} is older than the latest Çoban message.")
         return HandoffCheckResult(ok=not problems, path=path, problems=problems)
+
+    @staticmethod
+    def status(ctx: Ctx) -> str:
+        """Read the sidebar's current handoff status line."""
+        try:
+            return _single_line(_state_path(ctx).read_text())
+        except OSError:
+            return ""
+
+    @staticmethod
+    def prepare(ctx: Ctx, *, automatic: bool = False) -> str:
+        """Request a handoff and return the prompt for a threshold-triggered turn."""
+        cache = ctx.ws.root / ".cache"
+        marker = cache / "handoff-ready"
+        asked = cache / "handoff-ready.asked"
+        with file_lock(cache / "handoff-ready.lock"):
+            if automatic and asked.is_file() and time.time() - asked.stat().st_mtime <= _READY_TTL:
+                return ""
+            for path in (marker, asked, cache / "handoff-exchange.pending", cache / "handoff-transcript"):
+                path.unlink(missing_ok=True)
+            asked.touch()
+            _set_state(ctx, "saving")
+            close_asks = "close owner asks you acted on with coban ask-owner done, " if ctx.cfg.ui.owner_asks else ""
+            prompt = (
+                f"🧹 Handoff before restarting: run coban handoff write (or write_handoff), "
+                f"fill in Çoban's sections in {HANDOFF_REL_PATH}, {close_asks}then run scripts/handoff.sh ready "
+                "as your last action. End your turn after saving the handoff."
+            )
+            if automatic:
+                return prompt
+            pane = ""
+            try:
+                pane = _pane(ctx)
+                tmux.tmux("send-keys", "-t", pane, "-l", prompt, ";", "send-keys", "-t", pane, "Enter")
+                _display("Asked Çoban to save a handoff", pane)
+            except (UserInputError, tmux.TmuxError, OSError) as exc:
+                asked.unlink(missing_ok=True)
+                reason = "Could not ask Çoban to save a handoff"
+                _set_state(ctx, "failed", reason)
+                _display(reason, pane)
+                raise UserInputError(reason) from exc
+        return ""
+
+    @staticmethod
+    def ready(ctx: Ctx) -> str:
+        """Check the notes before arming a restart at the end of the turn."""
+        cache = ctx.ws.root / ".cache"
+        marker = cache / "handoff-ready"
+        with file_lock(cache / "handoff-ready.lock"):
+            if not (cache / "handoff-ready.asked").is_file():
+                raise UserInputError("Start a handoff with Ctrl-b H.")
+            _set_state(ctx, "checking")
+            cached = cache / "handoff-transcript"
+            transcript = Path(cached.read_text().strip()) if cached.is_file() else None
+            result = HandoffService.check(ctx, transcript=transcript)
+            if not result.ok:
+                marker.unlink(missing_ok=True)
+                _set_state(ctx, "failed", " · ".join(result.problems))
+                raise UserInputError(
+                    "\n".join([
+                        *result.problems,
+                        f"Handoff is incomplete. Fix {HANDOFF_REL_PATH} and run scripts/handoff.sh ready again.",
+                    ])
+                )
+            pending, exchange = cache / "handoff-exchange.pending", cache / "handoff-exchange.txt"
+            if pending.is_file():
+                pending.replace(exchange)
+            elif not marker.is_file():
+                exchange.unlink(missing_ok=True)
+            _atomic_write(marker, f"{time.time()}\n")
+            _log(cache, "ready marker saved")
+        return "Handoff saved. Coban will restart Çoban when this turn ends."
+
+    @staticmethod
+    def on_stop(ctx: Ctx, transcript: Path | None = None) -> None:
+        """Schedule a restart outside the Claude process that is running the Stop hook."""
+        cache = ctx.ws.root / ".cache"
+        if not (cache / "handoff-ready.asked").is_file() or not (ready := _fresh_marker(cache / "handoff-ready")):
+            return
+        if not os.environ.get("TMUX_PANE"):
+            _set_state(ctx, "failed", "Stop hook could not identify the Çoban pane")
+            return
+        args = [sys.executable, "-m", "coban", "handoff", "_run", "restart", "--expected", ready]
+        if transcript is not None:
+            args += ["--transcript", str(transcript)]
+        try:
+            _log(cache, "Stop hook queued restart")
+            subprocess.Popen(
+                args, cwd=ctx.ws.root, start_new_session=True, stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+        except OSError as exc:
+            reason = "Could not start the handoff worker"
+            _set_state(ctx, "failed", reason)
+            _display(reason)
+            raise UserInputError(reason) from exc
+
+    @staticmethod
+    def restart(ctx: Ctx, *, expected: str = "", transcript: Path | None = None) -> None:
+        """Recheck the saved handoff and replace Çoban in the same tmux pane."""
+        from coban.core.up.service import UpService
+
+        if expected:
+            # Give the Stop hook time to return before tmux terminates the old process.
+            time.sleep(1)
+        cache = ctx.ws.root / ".cache"
+        marker, asked = cache / "handoff-ready", cache / "handoff-ready.asked"
+        with file_lock(cache / "handoff-ready.lock", blocking=False) as acquired:
+            if not acquired:
+                return
+            ready = _fresh_marker(marker)
+            if expected and (ready != expected or not asked.is_file()):
+                return
+            if not ready:
+                _display("No fresh handoff yet. Press Ctrl-b H to request one.")
+                return
+            pane = ""
+            try:
+                asked.unlink(missing_ok=True)
+                _set_state(ctx, "checking")
+                pane = _pane(ctx, os.environ.get("TMUX_PANE", "") if expected else "")
+                result = HandoffService.check(ctx, transcript=transcript, ready_at=float(ready))
+                if not result.ok:
+                    raise UserInputError(" · ".join(result.problems))
+                sections = _parse_sections(result.path.read_text())
+                HandoffService._write(ctx, {
+                    **sections,
+                    "Reminders": _notes(sections.get("Reminders"), sections.get("Open questions to the owner")),
+                })
+                prompt = (
+                    f"Resume from {HANDOFF_REL_PATH}, review owner asks with coban ask-owner list, "
+                    "start background coban inbox wait, handle anything pending, then give me a short status."
+                )
+                if (cache / "handoff-exchange.txt").is_file():
+                    prompt = f"Quote .cache/handoff-exchange.txt verbatim first. {prompt}"
+                if expected and not InboxService.coban_is_idle(ctx):
+                    raise UserInputError("Çoban started another turn. Press Ctrl-b K to restart.")
+                _set_state(ctx, "restarting")
+                _display("Restarting Çoban", pane)
+                UpService.restart_coban(ctx, pane, prompt)
+                marker.unlink()
+                (cache / "handoff-transcript").unlink(missing_ok=True)
+                _set_state(ctx, "resumed")
+                _display("Çoban resumed", pane)
+            except (UserInputError, tmux.TmuxError, OSError) as exc:
+                reason = str(exc)
+                _set_state(ctx, "failed", reason)
+                with suppress(OSError):
+                    _display(f"Handoff failed: {_single_line(reason)}", pane)
+                raise UserInputError(reason) from exc

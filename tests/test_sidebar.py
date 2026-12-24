@@ -65,6 +65,20 @@ def _static_text(widget: Static) -> str:
     return str(widget.render())
 
 
+@pytest.mark.parametrize("stage", [
+    "saving", "checking", "restarting", "resumed", "failed — Draft file missing",
+])
+def test_header_shows_handoff_state_on_one_line(ctx: Ctx, stage: str) -> None:
+    _enable_ui(ctx, handoff=True)
+    state = ctx.ws.runtime_dir / "coban/handoff-state"
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(f"{stage}\n")
+    snapshot = load_snapshot(ctx)
+    lines = [line for line in render_header(snapshot, 46).plain.splitlines() if "Handoff" in line]
+    assert len(lines) == 1
+    assert f"Handoff {stage}" in lines[0]
+
+
 class _AgyUsageProvider(UsageProvider):
     """Fake runtime provider used to prove third-party runtimes plug in cleanly."""
 

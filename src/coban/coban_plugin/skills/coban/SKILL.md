@@ -113,15 +113,13 @@ silence → `blocked` with a bark. When blocked, consider raising `effort` with
   user agrees, then `coban agent validate`.
 
 ## Session handoff
-When the owner presses `Ctrl-b H`, run `write_handoff` (or `coban handoff write`)
-to write `memory/session-handoff.md` with open tasks, live sheep, open owner asks,
-unacknowledged inbox items, and project branch status (re-running without section
-arguments resets Çoban's sections to placeholders). Fill in Çoban's sections
-(what we were doing, drafts in play with file paths, open questions to the owner,
-next steps, and dated reminders), then run `scripts/handoff.sh ready`. It runs
-`coban handoff check` and refuses to arm `/clear` until the file is complete and
-fresh. On resume, read `memory/session-handoff.md` and quote
-`.cache/handoff-exchange.txt` verbatim when present.
+When the owner presses `Ctrl-b H` or the context threshold requests a handoff,
+run `write_handoff` (or `coban handoff write`). In `memory/session-handoff.md`,
+fill in decisions in flight under What we were doing, drafts with file paths,
+next steps, and owner reminders. Write “None” for an empty section.
+Run `scripts/handoff.sh ready` as your last action and end your turn.
+Coban checks the notes, refreshes the generated workspace sections, and starts
+a fresh session with the resume prompt.
 
 ## One-off inputs
 Put documents, screenshots and CSVs for a task in workspace

@@ -18,6 +18,7 @@ from tempfile import TemporaryDirectory
 from coban import tmux
 from coban.config import ConfigError
 from coban.core.context import Ctx
+from coban.core.errors import UserInputError
 from coban.core.inbox.service import InboxService
 from coban.core.usage.service import UsageService
 from coban.core.workspace.service import WorkspaceService
@@ -125,7 +126,7 @@ class UpService:
         return None
 
     @staticmethod
-    def _coban_launch(ctx: Ctx) -> str:
+    def _coban_launch(ctx: Ctx, *, session_id: str | None = None, prompt: str | None = None) -> str:
         workspace, config = ctx.ws, ctx.cfg
         ui = config.ui
         launch_dir = workspace.runtime_dir / "coban"
@@ -156,7 +157,7 @@ class UpService:
             _optional_hook("Stop", _HANDOFF_STOP_HOOK)
             _optional_hook("UserPromptSubmit", f'python3 {scripts}context-check.py"')
             instructions.append(
-                "The owner starts handoffs with Ctrl-b H. Follow the handoff prompt from that shortcut."
+                "The owner starts handoffs with Ctrl-b H. The context threshold also requests a handoff."
             )
         if ui.panel:
             instructions.append("`coban up` opens the interactive flock sidebar beside this session.")
@@ -175,44 +176,49 @@ class UpService:
             "--append-system-prompt", shlex.quote(role),
             "--settings", shlex.quote(str(launch_dir / "settings.json")),
         ]
-        session_id = ctx.store.get("coban.session_id")
+        fresh = session_id is not None
+        session_id = session_id or ctx.store.get("coban.session_id")
         if not session_id:
             session_id = str(uuid.uuid4())
             ctx.store.put("coban.session_id", session_id)
             ctx.store.put("coban.started_at", str(time.time()))
-        shepherd = UsageService.coban_run(ctx)
-        resume = (
-            Path(shepherd.usage_path).is_file() if shepherd and shepherd.usage_path
-            else any((Path.home() / ".claude/projects").glob(f"**/{session_id}.jsonl"))
-        )
+        resume = False
+        if not fresh:
+            shepherd = UsageService.coban_run(ctx)
+            resume = (
+                Path(shepherd.usage_path).is_file() if shepherd and shepherd.usage_path
+                else any((Path.home() / ".claude/projects").glob(f"**/{session_id}.jsonl"))
+            )
         parts += ["--resume" if resume else "--session-id", shlex.quote(session_id)]
         if config.coban.model:
             parts += ["--model", shlex.quote(config.coban.model)]
         if config.remote_control.coban:
             parts += ["--remote-control", shlex.quote(f"coban-{config.name}")]
         parts += [shlex.quote(a) for a in config.coban.args]
+        if prompt is not None:
+            parts += ["--", shlex.quote(prompt)]
         exit_file = launch_dir / "exit-code"
         exit_file.unlink(missing_ok=True)
         exit_output = launch_dir / "exit-output"
         exit_output.unlink(missing_ok=True)
         tmux_command = ["tmux"]
+        socket_export = ""
         if socket := os.environ.get("COBAN_TMUX_SOCKET"):
             tmux_command += ["-L", socket]
+            socket_export = f"export COBAN_TMUX_SOCKET={shlex.quote(socket)}\n"
         clients = shlex.join([*tmux_command, "list-clients", "-t", f"={workspace.tmux_session}",
                               "-F", "#{client_name}"])
         tmux_shell = shlex.join(tmux_command)
         close = shlex.join([*tmux_command, "kill-window", "-t",
                             tmux.target(workspace.tmux_session, InboxService.COBAN_WINDOW)])
         script = launch_dir / "launch.sh"
-        ui_exports = ""
-        if ui.handoff:
-            ui_exports = (
-                f"export COBAN_UI_OWNER_ASKS={int(ui.owner_asks)}\n"
-                f'export COBAN_HANDOFF_TOKENS="${{COBAN_HANDOFF_TOKENS:-{ui.handoff_tokens}}}"\n'
-            )
-        script.write_text(
+        ui_exports = (
+            f'export COBAN_HANDOFF_TOKENS="${{COBAN_HANDOFF_TOKENS:-{ui.handoff_tokens}}}"\n' if ui.handoff else ""
+        )
+        contents = (
             "#!/usr/bin/env bash\n"
             f"export COBAN_WORKSPACE={shlex.quote(str(workspace.root))}\n"
+            f"{socket_export}"
             f"export PATH={shlex.quote(str(workspace.bin_dir))}:\"$PATH\"\n"
             f"{ui_exports}"
             f"cd {shlex.quote(str(workspace.root))}\n"
@@ -230,8 +236,29 @@ class UpService:
             f"done < <({clients} 2>/dev/null)\n"
             f"{close} 2>/dev/null || true\n"
         )
-        script.chmod(0o755)
+        # A running pane's shell can still be reading its copy of launch.sh.
+        with TemporaryDirectory(prefix=".launch-", dir=launch_dir) as directory:
+            staged = Path(directory) / script.name
+            staged.write_text(contents)
+            staged.chmod(0o755)
+            staged.replace(script)
         return str(script)
+
+    @staticmethod
+    def restart_coban(ctx: Ctx, pane: str, prompt: str) -> None:
+        """Respawn Çoban with a fresh Claude session and an initial prompt."""
+        session_id = str(uuid.uuid4())
+        script = UpService._coban_launch(ctx, session_id=session_id, prompt=prompt)
+        with ctx.store.tx():
+            UsageService.record_coban_session(ctx, session_id)
+            ctx.store.put("coban.started_at", str(time.time()))
+            InboxService.set_coban_state(ctx.store, "busy")
+            tmux.tmux("respawn-pane", "-k", "-t", pane, "-c", str(ctx.ws.root), shlex.quote(script))
+        log = shlex.quote(str(ctx.ws.logs_dir / "coban.log"))
+        tmux.tmux("pipe-pane", "-o", "-t", pane, f"cat >> {log}", check=False)
+        time.sleep(_STARTUP_GRACE_SECONDS)
+        if not UpService.coban_is_alive(ctx):
+            raise UserInputError("Çoban exited during startup. See .coban/logs/coban.log.")
 
     @staticmethod
     def coban_is_alive(ctx: Ctx) -> bool:
@@ -312,7 +339,6 @@ class UpService:
                         if handoff.is_file():
                             handoff_env = {
                                 **os.environ,
-                                "COBAN_UI_OWNER_ASKS": str(int(ui.owner_asks)),
                                 "TMUX": tmux.tmux(
                                     "display-message", "-p", "-t", target, "#{socket_path},#{pid},#{session_id}"
                                 ),

@@ -1,9 +1,0 @@
-● Background command completed (exit code 0)
-
-                                                  ✔ Update installed · Restart to update
-──────────────────────────────────────────────────────────────────────────────── Çoban ─
-❯ Quote .cache/handoff-exchange.txt verbatim first. Resume from session-handoff memory,
-  start background coban inbox wait, handle anything pending, then give me a short status.
-────────────────────────────────────────────────────────────────────────────────────────
-  Opus 5.5 · 5h 34% · week 47% · context 34%
-  ⏵⏵ auto mode on · 1 shell · ↓ to manage

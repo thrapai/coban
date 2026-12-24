@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Warn Çoban when the chat reaches the handoff threshold."""
+"""Request a handoff when Çoban's chat reaches the context threshold."""
 
 import json
 import os
+import subprocess
 import sys
 from contextlib import suppress
 from pathlib import Path
 
-CACHE = Path(__file__).resolve().parent.parent / ".cache"
-FAILURE = CACHE / "handoff-failed"
+WORKSPACE = Path(__file__).resolve().parent.parent
+CACHE = WORKSPACE / ".cache"
+STATE = WORKSPACE / ".coban/runtime/coban/handoff-state"
 FAILURE_WARNED = CACHE / "handoff-failed.warned"
 
 
@@ -43,28 +45,25 @@ def _context_tokens(transcript: Path) -> int:
 
 
 def main() -> None:
-    """Read the hook payload and print a handoff reminder when needed."""
+    """Stage a requested exchange and start a handoff at the threshold."""
     # The workspace tracks scripts in Git.
     sys.dont_write_bytecode = True
     from handoff_exchange import stage_exchange
 
-    try:
-        failure = FAILURE.read_text().strip()
-    except OSError:
-        failure = ""
-    if failure and not FAILURE_WARNED.exists():
-        if failure.startswith("Handoff paused"):
-            print(f"{failure}. See .cache/handoff.log.")
-        else:
-            print(f"Last handoff clear failed: {failure}. See .cache/handoff.log.")
-        with suppress(OSError):
-            FAILURE_WARNED.write_text(f"{failure}\n")
+    with suppress(OSError):
+        state = STATE.read_text().strip()
+        if state.startswith("failed — ") and (
+            not FAILURE_WARNED.is_file() or FAILURE_WARNED.stat().st_mtime_ns < STATE.stat().st_mtime_ns
+        ):
+            print(f"Handoff failed: {state.removeprefix('failed — ')}. See .cache/handoff.log.")
+            FAILURE_WARNED.write_text("")
     try:
         payload = json.load(sys.stdin)
         if not isinstance(payload, dict):
             return
         with suppress(OSError, ValueError):
-            stage_exchange(CACHE, payload)
+            if stage_exchange(CACHE, payload):
+                return
         transcript = payload.get("transcript_path")
         limit = int(os.environ.get("COBAN_HANDOFF_TOKENS", "200000"))
         if not isinstance(transcript, str) or not transcript:
@@ -72,9 +71,16 @@ def main() -> None:
         tokens = _context_tokens(Path(transcript))
         if tokens < limit:
             return
-    except (OSError, ValueError):
+        result = subprocess.run(
+            [str(WORKSPACE / "scripts/handoff.sh"), "automatic"], capture_output=True,
+            text=True, check=True, timeout=5,
+        )
+        if result.stdout:
+            with suppress(OSError, ValueError):
+                stage_exchange(CACHE, payload, automatic=True)
+            print(f"Context is at {tokens:,} tokens (limit {limit:,}). {result.stdout.strip()}")
+    except (OSError, ValueError, subprocess.SubprocessError):
         return
-    print(f"Context is at {tokens:,} tokens (limit {limit:,}). The owner can press Ctrl-b H to hand off.")
 
 
 if __name__ == "__main__":

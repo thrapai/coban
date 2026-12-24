@@ -95,8 +95,8 @@ coban:
 
 ui:
   panel: true
-  # owner_asks: false
-  # handoff: false
+  owner_asks: true
+  handoff: true
   # handoff_tokens: 200000
   # panel_usage: false
   # panel_bell: true

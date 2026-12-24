@@ -467,6 +467,7 @@ def test_ask_owner_cli_records_choices_and_chat_answer(ctx: Ctx) -> None:
         assert result.exit_code == 0, (result.output, result.exception)
         return result.stdout
 
+    ctx.ws.edit_config(lambda config: config["ui"].update(owner_asks=False))
     assert not ctx.cfg.ui.owner_asks
     added = invoke(
         "add", "--kind", "decide", "--headline", "Choose a release channel", "--project", "sample",
