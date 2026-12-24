@@ -33,20 +33,29 @@ export default defineConfig({
       { text: 'Getting started', link: '/getting-started' },
       {
         text: 'Guides',
-        activeMatch: '/(usage|configuration|agents|runtimes|panel|github|troubleshooting|shot)',
+        activeMatch: '/(usage|configuration|agents|runtimes|panel|github|troubleshooting|shot|development)',
         items: [
-          { text: 'Usage', link: '/usage' },
-          { text: 'Configuration', link: '/configuration' },
-          { text: 'Agents', link: '/agents' },
-          { text: 'Runtimes', link: '/runtimes' },
-          { text: 'Panel', link: '/panel' },
-          { text: 'Screenshots', link: '/shot' },
-          { text: 'GitHub and gh', link: '/github' },
-          { text: 'Troubleshooting', link: '/troubleshooting' },
-          { text: 'Contributing', link: 'https://github.com/thrapai/coban/blob/master/CONTRIBUTING.md' },
+          {
+            text: 'Use',
+            items: [
+              { text: 'Usage', link: '/usage' },
+              { text: 'Configuration', link: '/configuration' },
+              { text: 'Agents', link: '/agents' },
+              { text: 'Runtimes', link: '/runtimes' },
+              { text: 'Panel', link: '/panel' },
+              { text: 'GitHub and gh', link: '/github' },
+              { text: 'Troubleshooting', link: '/troubleshooting' },
+            ],
+          },
+          {
+            text: 'Contribute',
+            items: [
+              { text: 'Development', link: '/development' },
+              { text: 'Contributing', link: 'https://github.com/thrapai/coban/blob/master/CONTRIBUTING.md' },
+            ],
+          },
         ],
       },
-      { text: 'Development', link: '/development' },
       { text: 'Known issues', link: 'https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue' },
     ],
     sidebar: [

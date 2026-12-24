@@ -73,4 +73,8 @@
 .safety h2 { color: var(--coban-safety-heading); font-size: 22px; }
 .safety p { color: var(--coban-safety-text); }
 .safety a { color: var(--coban-safety-heading); }
+@media (min-width: 960px) {
+  .VPNavBarAppearance, .VPNavBarSocialLinks { display: flex; }
+  .VPNavBarExtra { display: none; }
+}
 @media (max-width: 640px) { .home-section { padding: 52px 20px; } .home-section h2 { font-size: 30px; } }
