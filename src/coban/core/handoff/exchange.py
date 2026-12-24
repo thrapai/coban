@@ -35,6 +35,8 @@ def _text_blocks(content: object) -> list[str]:
 
 def read_exchange(transcript: Path, *, owner_prompt: str | None = None) -> str:
     """Format the last manual exchange or the visible replies in a threshold-triggered turn."""
+    if owner_prompt is not None and owner_prompt.lstrip().startswith(_AUTOMATED_PROMPTS):
+        owner_prompt = None
     owner = ""
     reply: list[str] = []
     reply_id = None
@@ -61,7 +63,7 @@ def read_exchange(transcript: Path, *, owner_prompt: str | None = None) -> str:
                 if not texts:
                     continue
                 owner_text = "\n".join(texts)
-                in_owner_turn = not texts[0].startswith(_AUTOMATED_PROMPTS) and (
+                in_owner_turn = not owner_text.lstrip().startswith(_AUTOMATED_PROMPTS) and (
                     owner_prompt is None or owner_text.strip() == owner_prompt.strip()
                 )
                 if in_owner_turn:

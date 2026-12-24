@@ -165,21 +165,34 @@ def test_automatic_handoff_saves_the_threshold_turn(
     )
 
 
-def test_ready_skips_wake_turns_and_interrupt_markers(workspace: Path) -> None:
+@pytest.mark.parametrize("automatic", [False, True])
+def test_ready_skips_wake_turns_and_interrupt_markers(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, automatic: bool,
+) -> None:
     """Keep the owner's exchange when Claude logs a wake turn and an interrupt."""
     transcript = workspace / "transcript.jsonl"
     transcript.write_text("".join(
-        json.dumps({"type": role, "message": {"content": message}}) + "\n"
+        json.dumps({"type": role, "message": {"content": message, "usage": {"input_tokens": 42}}}) + "\n"
         for role, message in (
             ("user", "Is the sample ready?"),
             ("assistant", "Yes, it passed."),
             ("user", "[Request interrupted by user]"),
             ("user", _WAKE_PROMPT),
-            ("assistant", "Inbox handled."),
         )
     ))
 
-    assert _prepare(workspace, transcript).returncode == 0
+    if automatic:
+        monkeypatch.setenv("COBAN_HANDOFF_TOKENS", "40")
+        hook = subprocess.run(
+            ["python3", str(workspace / "scripts/context-check.py")],
+            input=json.dumps({"prompt": _WAKE_PROMPT, "transcript_path": str(transcript)}),
+            capture_output=True, text=True, timeout=5, check=True,
+        )
+        assert "Context is at 42 tokens (limit 40)." in hook.stdout
+    with transcript.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"type": "assistant", "message": {"content": "Inbox handled."}}) + "\n")
+    if not automatic:
+        assert _prepare(workspace, transcript).returncode == 0
     assert _handoff(workspace, "ready").returncode == 0
     assert (workspace / ".cache/handoff-exchange.txt").read_text() == (
         "Owner\n\nIs the sample ready?\n\nÇoban\n\nYes, it passed.\n"
