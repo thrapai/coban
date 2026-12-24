@@ -74,7 +74,7 @@
 .safety p { color: var(--coban-safety-text); }
 .safety a { color: var(--coban-safety-heading); }
 @media (min-width: 768px) {
-  .VPNavBar .VPNavBarAppearance, .VPNavBar .VPNavBarSocialLinks { display: flex; }
+  .VPNavBar .VPNavBarAppearance, .VPNavBar .VPNavBarSocialLinks { display: flex; align-items: center; }
   .VPNavBar .VPNavBarExtra { display: none; }
 }
 @media (max-width: 640px) { .home-section { padding: 52px 20px; } .home-section h2 { font-size: 30px; } }
