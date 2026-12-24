@@ -533,7 +533,7 @@ def test_usage_provider_registration_and_gates(ctx: Ctx, tmp_path: Path, monkeyp
     registry = UsageProviderRegistry([CodexUsageProvider(), ClaudeUsageProvider()])
     registry.register(_AgyUsageProvider())
 
-    # Gates off by default: asks and usage hidden, waiting tasks & unpushed visible.
+    _enable_ui(ctx, owner_asks=False, panel_usage=False)
     AskService.add(ctx, "decide", "Hidden when gate off", "Should not show.")
     TaskService.create(ctx, "api", "Queued task", "body", "reviewer")
     snap_off = load_snapshot(ctx, registry)
