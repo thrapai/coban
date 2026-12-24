@@ -62,6 +62,7 @@ export default defineConfig({
           { text: 'Agents', link: '/agents' },
           { text: 'Runtimes', link: '/runtimes' },
           { text: 'Panel', link: '/panel' },
+          { text: 'Screenshots', link: '/shot' },
           { text: 'Troubleshooting', link: '/troubleshooting' },
           { text: 'Development', link: '/development' },
         ],
