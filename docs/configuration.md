@@ -189,8 +189,8 @@ ui:
 | Key under `ui` | What it enables |
 | --- | --- |
 | `owner_asks` | Show open [owner asks](usage.md#asking-the-owner) in the prompt reminder and sidebar. The ask commands and inbox delivery are available to every workspace. |
-| `handoff` | With the panel enabled, press `Ctrl-b H` to write Çoban's state to `memory/session-handoff.md` (`coban handoff write`), verify it (`coban handoff check`), and start a new Claude Code session. The new session quotes your last message and any reply when available, then resumes from `memory/session-handoff.md`. Press `Ctrl-b K` to retry a paused clear. |
-| `handoff_tokens` | Warn Çoban at this many context input tokens, including cache reads and writes. Defaults to 200,000. The legacy `COBAN_HANDOFF_TOKENS` environment variable takes precedence when set in the launch environment. |
+| `handoff` | With the panel enabled, press `Ctrl-b H` to write Çoban's state to `memory/session-handoff.md` (`coban handoff write`), verify it (`coban handoff check`), and start a new Claude Code session. The new session quotes your last message and any reply when available, then resumes from `memory/session-handoff.md`. Press `Ctrl-b K` to restart from a fresh saved handoff. |
+| `handoff_tokens` | Request a handoff at this many context input tokens, including cache reads and writes. Defaults to 200,000. The legacy `COBAN_HANDOFF_TOKENS` environment variable takes precedence when set in the launch environment. |
 | `panel` | Open the interactive [`coban sidebar`](panel.md#interactive-tmux-sidebar) in a tmux pane beside Çoban. `coban init` sets this to `true`. To enable it in an existing workspace, set `panel: true` under `ui`. Enable `handoff` as well for the tmux handoff keys. |
 | `panel_usage` | Show recorded token totals and live quota limits for runtimes referenced by configured profiles (plus Claude for Çoban) in the sidebar, and enable the supplied Claude Code status line. Requires `panel`. |
 | `panel_bell` | Ring the terminal bell when a new owner ask arrives in the sidebar. Defaults to `true`. |

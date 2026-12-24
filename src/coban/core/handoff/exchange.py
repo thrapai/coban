@@ -1,8 +1,7 @@
-"""Stage the last visible exchange when the owner requests a handoff."""
+"""Read and format visible exchanges from Claude transcripts."""
 
 import json
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 HANDOFF_PROMPT = "🧹 Handoff before restarting:"
 _LEGACY_HANDOFF_PROMPT = "🧹 Handoff before /clear:"
@@ -34,8 +33,8 @@ def _text_blocks(content: object) -> list[str]:
     return [text for text in blocks if text.strip() and not text.lstrip().startswith(INJECTED_TEXT)]
 
 
-def last_exchange(transcript: Path) -> tuple[str, str] | None:
-    """Return the latest owner message with its last visible reply, if available."""
+def read_exchange(transcript: Path, *, owner_prompt: str | None = None) -> str:
+    """Format the last manual exchange or the visible replies in a threshold-triggered turn."""
     owner = ""
     reply: list[str] = []
     reply_id = None
@@ -61,48 +60,24 @@ def last_exchange(transcript: Path) -> tuple[str, str] | None:
                 texts = [text for text in texts if text.strip() not in _INTERRUPT_MARKERS]
                 if not texts:
                     continue
-                in_owner_turn = not texts[0].startswith(_AUTOMATED_PROMPTS)
+                owner_text = "\n".join(texts)
+                in_owner_turn = not texts[0].startswith(_AUTOMATED_PROMPTS) and (
+                    owner_prompt is None or owner_text.strip() == owner_prompt.strip()
+                )
                 if in_owner_turn:
-                    owner = "\n".join(texts)
+                    owner = owner_text
                     reply = []
                     reply_id = None
             elif entry.get("type") == "assistant" and in_owner_turn and message.get("model") != "<synthetic>":
                 message_id = message.get("id")
                 # Claude Code can log text blocks from one reply on separate lines.
-                if not message_id or message_id != reply_id:
+                if owner_prompt is None and (not message_id or message_id != reply_id):
                     reply = []
                 reply.extend(texts)
                 reply_id = message_id
-    return (owner, "\n".join(reply)) if owner else None
-
-
-def _atomic_write(directory: Path, name: str, content: str) -> None:
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory, delete=False) as stream:
-        temporary = Path(stream.name)
-        try:
-            stream.write(content)
-            stream.close()
-            temporary.replace(directory / name)
-        finally:
-            temporary.unlink(missing_ok=True)
-
-
-def stage_exchange(cache: Path, payload: dict[str, object], *, automatic: bool = False) -> bool:
-    """Stage the transcript path and latest exchange when a handoff starts."""
-    prompt, transcript = payload.get("prompt"), payload.get("transcript_path")
-    if (
-        not (automatic or isinstance(prompt, str) and prompt.startswith((HANDOFF_PROMPT, _LEGACY_HANDOFF_PROMPT)))
-        or not (cache / "handoff-ready.asked").is_file()
-        or not isinstance(transcript, str) or not transcript
-    ):
-        return False
-    _atomic_write(cache, "handoff-transcript", f"{transcript}\n")
-    exchange = last_exchange(Path(transcript))
-    if exchange is None:
-        return True
-    owner, reply = exchange
+    if not owner:
+        return ""
     content = f"Owner\n\n{owner}\n"
     if reply:
-        content += f"\nÇoban\n\n{reply}\n"
-    _atomic_write(cache, "handoff-exchange.pending", content)
-    return True
+        content += "\nÇoban\n\n" + "\n".join(reply) + "\n"
+    return content

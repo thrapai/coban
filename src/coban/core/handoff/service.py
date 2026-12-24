@@ -20,6 +20,7 @@ from coban.config import ProjectDef
 from coban.core.asks.service import AskService
 from coban.core.context import Ctx
 from coban.core.errors import UserInputError
+from coban.core.handoff.exchange import HANDOFF_PROMPT, INJECTED_TEXT, read_exchange
 from coban.core.handoff.models import HandoffCheckResult
 from coban.core.inbox.approvals import ApprovalRequest
 from coban.core.inbox.service import InboxService
@@ -61,10 +62,6 @@ _BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 _MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
 _BACKTICK_RE = re.compile(r"`([^`]+)`")
 _FILE_EXT_RE = re.compile(r"^[^/\s]+\.[A-Za-z][A-Za-z0-9]{0,7}$")
-_INJECTED_TEXT = (
-    "<system-reminder>", "<local-command-", "<command-", "<hook-", "<task-notification>",
-    "<bash-input>", "<bash-stdout>", "<bash-stderr>",
-)
 
 
 def _single_line(text: str, limit: int = 160) -> str:
@@ -318,14 +315,14 @@ def _tool_result_ids(content: object) -> list[str]:
 def _opens_turn(content: object) -> bool:
     if isinstance(content, str):
         text = content.strip()
-        return bool(text) and not text.startswith(_INJECTED_TEXT)
+        return bool(text) and not text.startswith(INJECTED_TEXT)
     if isinstance(content, list):
         for block in content:
             if isinstance(block, dict) and block.get("type") == "text":
                 raw = block.get("text")
                 if isinstance(raw, str):
                     text = raw.strip()
-                    if text and not text.startswith(_INJECTED_TEXT):
+                    if text and not text.startswith(INJECTED_TEXT):
                         return True
     return False
 
@@ -572,7 +569,9 @@ class HandoffService:
             return ""
 
     @staticmethod
-    def prepare(ctx: Ctx, *, automatic: bool = False) -> str:
+    def prepare(
+        ctx: Ctx, *, automatic: bool = False, transcript: Path | None = None, owner_prompt: str | None = None,
+    ) -> str:
         """Request a handoff and return the prompt for a threshold-triggered turn."""
         cache = ctx.ws.root / ".cache"
         marker = cache / "handoff-ready"
@@ -580,13 +579,19 @@ class HandoffService:
         with file_lock(cache / "handoff-ready.lock"):
             if automatic and asked.is_file() and time.time() - asked.stat().st_mtime <= _READY_TTL:
                 return ""
-            for path in (marker, asked, cache / "handoff-exchange.pending", cache / "handoff-transcript"):
+            trigger = cache / "handoff-trigger"
+            cached_transcript = cache / "handoff-transcript"
+            for path in (marker, asked, cache / "handoff-exchange.pending", cached_transcript, trigger):
                 path.unlink(missing_ok=True)
+            if automatic and transcript is not None:
+                _atomic_write(cached_transcript, f"{transcript}\n")
+                if owner_prompt is not None:
+                    _atomic_write(trigger, owner_prompt)
             asked.touch()
             _set_state(ctx, "saving")
             close_asks = "close owner asks you acted on with coban ask-owner done, " if ctx.cfg.ui.owner_asks else ""
             prompt = (
-                f"🧹 Handoff before restarting: run coban handoff write (or write_handoff), "
+                f"{HANDOFF_PROMPT} run coban handoff write (or write_handoff), "
                 f"fill in Çoban's sections in {HANDOFF_REL_PATH}, {close_asks}then run scripts/handoff.sh ready "
                 "as your last action. End your turn after saving the handoff."
             )
@@ -604,6 +609,17 @@ class HandoffService:
                 _display(reason, pane)
                 raise UserInputError(reason) from exc
         return ""
+
+    @staticmethod
+    def stage_exchange(ctx: Ctx, transcript: Path) -> None:
+        """Preserve the previous owner exchange when a manual handoff turn starts."""
+        cache = ctx.ws.root / ".cache"
+        with file_lock(cache / "handoff-ready.lock"):
+            if not (cache / "handoff-ready.asked").is_file():
+                return
+            _atomic_write(cache / "handoff-transcript", f"{transcript}\n")
+            if transcript.is_file() and (content := read_exchange(transcript)):
+                _atomic_write(cache / "handoff-exchange.pending", content)
 
     @staticmethod
     def ready(ctx: Ctx) -> str:
@@ -627,10 +643,15 @@ class HandoffService:
                     ])
                 )
             pending, exchange = cache / "handoff-exchange.pending", cache / "handoff-exchange.txt"
+            trigger = cache / "handoff-trigger"
             if pending.is_file():
                 pending.replace(exchange)
             elif not marker.is_file():
                 exchange.unlink(missing_ok=True)
+                if transcript is not None and transcript.is_file() and trigger.is_file() and (
+                    content := read_exchange(transcript, owner_prompt=trigger.read_text(encoding="utf-8"))
+                ):
+                    _atomic_write(exchange, content)
             _atomic_write(marker, f"{time.time()}\n")
             _log(cache, "ready marker saved")
         return "Handoff saved. Coban will restart Çoban when this turn ends."
@@ -704,6 +725,7 @@ class HandoffService:
                 UpService.restart_coban(ctx, pane, prompt)
                 marker.unlink()
                 (cache / "handoff-transcript").unlink(missing_ok=True)
+                (cache / "handoff-trigger").unlink(missing_ok=True)
                 _set_state(ctx, "resumed")
                 _display("Çoban resumed", pane)
             except (UserInputError, tmux.TmuxError, OSError) as exc:

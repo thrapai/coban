@@ -46,10 +46,6 @@ def _context_tokens(transcript: Path) -> int:
 
 def main() -> None:
     """Stage a requested exchange and start a handoff at the threshold."""
-    # The workspace tracks scripts in Git.
-    sys.dont_write_bytecode = True
-    from handoff_exchange import stage_exchange
-
     with suppress(OSError):
         state = STATE.read_text().strip()
         if state.startswith("failed — ") and (
@@ -61,23 +57,27 @@ def main() -> None:
         payload = json.load(sys.stdin)
         if not isinstance(payload, dict):
             return
-        with suppress(OSError, ValueError):
-            if stage_exchange(CACHE, payload):
-                return
         transcript = payload.get("transcript_path")
-        limit = int(os.environ.get("COBAN_HANDOFF_TOKENS", "200000"))
         if not isinstance(transcript, str) or not transcript:
             return
+        handoff = str(WORKSPACE / "scripts/handoff.sh")
+        prompt = payload.get("prompt")
+        if (
+            isinstance(prompt, str)
+            and prompt.startswith(("🧹 Handoff before restarting:", "🧹 Handoff before /clear:"))
+            and (CACHE / "handoff-ready.asked").is_file()
+        ):
+            subprocess.run([handoff, "stage", "--transcript", transcript], capture_output=True, check=True, timeout=5)
+            return
+        limit = int(os.environ.get("COBAN_HANDOFF_TOKENS", "200000"))
         tokens = _context_tokens(Path(transcript))
         if tokens < limit:
             return
         result = subprocess.run(
-            [str(WORKSPACE / "scripts/handoff.sh"), "automatic"], capture_output=True,
+            [handoff, "automatic"], input=json.dumps(payload), capture_output=True,
             text=True, check=True, timeout=5,
         )
         if result.stdout:
-            with suppress(OSError, ValueError):
-                stage_exchange(CACHE, payload, automatic=True)
             print(f"Context is at {tokens:,} tokens (limit {limit:,}). {result.stdout.strip()}")
     except (OSError, ValueError, subprocess.SubprocessError):
         return

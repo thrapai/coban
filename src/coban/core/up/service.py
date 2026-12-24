@@ -94,7 +94,7 @@ class UpService:
         source = resources.files("coban").joinpath("templates", "workspace", "scripts")
         scripts = root / "scripts"
         scripts.mkdir(exist_ok=True)
-        for name in ("handoff.sh", "handoff_exchange.py", "context-check.py"):
+        for name in ("handoff.sh", "context-check.py"):
             target = scripts / name
             contents = (source / name).read_bytes()
             if target.is_file() and target.read_bytes() == contents:
@@ -102,8 +102,7 @@ class UpService:
             with TemporaryDirectory(prefix=".handoff-", dir=scripts) as directory:
                 staged = Path(directory) / name
                 staged.write_bytes(contents)
-                if name != "handoff_exchange.py":
-                    staged.chmod(0o755)
+                staged.chmod(0o755)
                 staged.replace(target)
 
     @staticmethod
@@ -255,7 +254,7 @@ class UpService:
             InboxService.set_coban_state(ctx.store, "busy")
             tmux.tmux("respawn-pane", "-k", "-t", pane, "-c", str(ctx.ws.root), shlex.quote(script))
         log = shlex.quote(str(ctx.ws.logs_dir / "coban.log"))
-        tmux.tmux("pipe-pane", "-o", "-t", pane, f"cat >> {log}", check=False)
+        tmux.tmux("pipe-pane", "-t", pane, f"cat >> {log}", check=False)
         time.sleep(_STARTUP_GRACE_SECONDS)
         if not UpService.coban_is_alive(ctx):
             raise UserInputError("Çoban exited during startup. See .coban/logs/coban.log.")

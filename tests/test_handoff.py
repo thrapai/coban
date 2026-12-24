@@ -57,7 +57,7 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     scripts.mkdir()
     (tmp_path / ".cache").mkdir()
     _write_valid_handoff(tmp_path)
-    for name in ("handoff.sh", "context-check.py", "handoff_exchange.py"):
+    for name in ("handoff.sh", "context-check.py"):
         shutil.copy(_SCRIPTS / name, scripts / name)
     tmux = scripts / "tmux"
     tmux.write_text(
@@ -121,7 +121,48 @@ def test_ready_saves_the_last_real_exchange(workspace: Path) -> None:
         "Çoban\n\n  The sample passed.\n\nTwo checks ran.  \nDone ✓\n"
     )
     assert exchange.stat().st_mode & 0o777 == 0o600
-    assert not (workspace / "scripts/__pycache__").exists()
+
+
+@pytest.mark.parametrize("prompt_already_logged", [False, True])
+def test_automatic_handoff_saves_the_threshold_turn(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, prompt_already_logged: bool,
+) -> None:
+    """Quote the threshold prompt and its answer after the hook requests a handoff."""
+    transcript = workspace / "transcript.jsonl"
+    prompt = "What did the sample check find?"
+
+    def append(role: str, message: dict[str, object]) -> None:
+        with transcript.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"type": role, "message": message}) + "\n")
+
+    append("user", {"content": "Did the check run?"})
+    append("assistant", {"content": "Yes.", "usage": {"input_tokens": 42}})
+    user_message = {"content": [{"type": "text", "text": prompt}]}
+    if prompt_already_logged:
+        append("user", user_message)
+    monkeypatch.setenv("COBAN_HANDOFF_TOKENS", "40")
+    hook = subprocess.run(
+        ["python3", str(workspace / "scripts/context-check.py")],
+        input=json.dumps({"prompt": prompt, "transcript_path": str(transcript)}),
+        capture_output=True, text=True, timeout=5, check=True,
+    )
+    assert "Context is at 42 tokens (limit 40)." in hook.stdout
+
+    if not prompt_already_logged:
+        append("user", user_message)
+    append("assistant", {"id": "answer-1", "content": "The sample passed."})
+    append("assistant", {"id": "answer-2", "content": "Two checks ran."})
+    append("assistant", {"content": [{
+        "type": "tool_use", "id": "ready", "name": "Bash", "input": {"command": "scripts/handoff.sh ready"},
+    }]})
+    ready = _handoff(workspace, "ready")
+    assert ready.returncode == 0, ready.stderr
+    append("user", {"content": [{"type": "tool_result", "tool_use_id": "ready", "content": "Handoff saved."}]})
+    append("assistant", {"id": "closing-line", "content": "Notes saved."})
+    assert _handoff(workspace, "ready").returncode == 0
+    assert (workspace / ".cache/handoff-exchange.txt").read_text() == (
+        f"Owner\n\n{prompt}\n\nÇoban\n\nThe sample passed.\nTwo checks ran.\n"
+    )
 
 
 def test_ready_skips_wake_turns_and_interrupt_markers(workspace: Path) -> None:
@@ -243,6 +284,8 @@ def test_handoff_respawns_same_pane_with_fresh_session(workspace: Path, trigger:
     wait_for(lambda: state.read_text().strip() == "resumed", timeout=10)
     respawn, = [args for args in _tmux_commands(workspace) if args[0] == "respawn-pane"]
     assert respawn[:6] == ["respawn-pane", "-k", "-t", "%7", "-c", str(workspace)]
+    pipe, = [args for args in _tmux_commands(workspace) if args[0] == "pipe-pane"]
+    assert pipe == ["pipe-pane", "-t", "%7", f"cat >> {shlex.quote(str(ctx.ws.logs_dir / 'coban.log'))}"]
     script = Path(shlex.split(respawn[6])[0]).read_text()
     launch = shlex.split("claude " + script.split("\nclaude ", 1)[1].split("\nexit_code=", 1)[0])
     new_id = launch[launch.index("--session-id") + 1]

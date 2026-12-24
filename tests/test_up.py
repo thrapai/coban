@@ -97,6 +97,36 @@ def test_up_reports_output_when_claude_exits_during_startup(
     assert not tmux.window_exists(tmux.target(ctx.ws.tmux_session, "coban"))
 
 
+@pytest.mark.e2e
+@pytest.mark.usefixtures("has_tmux")
+def test_restart_coban_keeps_logging_pane_output(ctx: Ctx, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the pane log working when restarting a pane with an existing pipe."""
+    claude = tmp_path / "claude"
+    claude.write_text(
+        '#!/bin/sh\n'
+        'case "$*" in\n'
+        '  *resume-probe) phase=after ;;\n'
+        '  *) phase=before ;;\n'
+        'esac\n'
+        'until [ -f "emit-$phase" ]; do sleep 0.05; done\n'
+        'echo "output $phase restart"\n'
+        'exec sleep 60\n'
+    )
+    claude.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    ctx.cfg.ui.panel = False
+    assert "Çoban is up" in UpService.up(ctx, bubi=False)
+    pane = tmux.tmux("list-panes", "-t", tmux.target(ctx.ws.tmux_session, "coban"), "-F", "#{pane_id}")
+    log = ctx.ws.logs_dir / "coban.log"
+    (ctx.ws.root / "emit-before").touch()
+    wait_for(lambda: log.exists() and "output before restart" in log.read_text())
+
+    UpService.restart_coban(ctx, pane, "resume-probe")
+    (ctx.ws.root / "emit-after").touch()
+    wait_for(lambda: "output after restart" in log.read_text())
+    assert "output before restart" in log.read_text()
+
+
 @pytest.mark.parametrize("exit_code", [0, 7])
 def test_up_launch_records_exit_and_closes_only_coban(
     ctx: Ctx, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exit_code: int,
@@ -352,7 +382,6 @@ def test_up_loads_only_opted_in_ui_hooks(
     scripts = ctx.ws.root / "scripts"
     if options.get("handoff") or legacy == "handoff":
         (scripts / "context-check.py").write_text("raise SystemExit('old context checker')\n")
-        (scripts / "handoff_exchange.py").unlink()
     run = subprocess.run
     started = False
 
@@ -394,7 +423,9 @@ def test_up_loads_only_opted_in_ui_hooks(
         assert f"Open owner asks: {ask.id} Run a smoke test" in result.stdout
 
     if legacy == "handoff":
-        assert (scripts / "handoff_exchange.py").is_file()
+        assert (scripts / "context-check.py").read_bytes() == (
+            resources.files("coban") / "templates/workspace/scripts/context-check.py"
+        ).read_bytes()
     if "context-check.py" in expected:
         transcript = ctx.ws.root / "test-transcript.jsonl"
         transcript.write_text('{"type":"assistant","message":{"usage":{"input_tokens":1250}}}\n')

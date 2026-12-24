@@ -53,7 +53,7 @@ deleted.
 ## Watching
 - Keep one `coban inbox wait` running in the background with the Bash tool's
   `run_in_background` option. Start it when the session opens and again on resume
-  after `/clear`. Starting a new waiter replaces the previous one.
+  after a handoff restart. Starting a new waiter replaces the previous one.
 - When a waiter returns inbox output, handle the items, acknowledge the barks
   and owner answers you handled, and start the next background wait.
 - `list_tasks()` lists open tasks briefly; use `get_task("T-1")` for full details

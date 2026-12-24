@@ -20,7 +20,6 @@ def test_context_check_counts_only_usage_after_compaction(tmp_path: Path, bounda
     scripts.mkdir()
     script = scripts / "context-check.py"
     shutil.copy(_SCRIPT, script)
-    shutil.copy(_SCRIPT.with_name("handoff_exchange.py"), scripts)
     automatic = scripts / "handoff.sh"
     automatic.write_text("#!/bin/sh\ntest \"$1\" = automatic && echo 'Save the handoff for a fresh session.'\n")
     automatic.chmod(0o755)
@@ -52,7 +51,6 @@ def test_context_check_reports_restart_failure_once(tmp_path: Path) -> None:
     scripts.mkdir()
     script = scripts / "context-check.py"
     shutil.copy(_SCRIPT, script)
-    shutil.copy(_SCRIPT.with_name("handoff_exchange.py"), scripts)
     cache = tmp_path / ".cache"
     cache.mkdir()
     state = tmp_path / ".coban/runtime/coban/handoff-state"

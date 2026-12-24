@@ -75,15 +75,17 @@ and the sidebar rings the terminal bell so tmux flags the pane.
 
 ## Handoff keys
 
-New workspaces enable handoff by default. With `ui.handoff` enabled, press
-`Ctrl-b H` (or `h`) to request a handoff. The context threshold also requests
-one. Çoban saves decisions in flight, draft paths, next steps, and owner
-reminders in `memory/session-handoff.md`, then runs `scripts/handoff.sh ready`.
+New workspaces enable handoff by default. `ui.handoff` enables automatic handoff
+at the context threshold. With `ui.panel` also enabled, press `Ctrl-b H` (or `h`)
+to request a handoff. Çoban saves decisions in flight, draft paths, next steps,
+and owner reminders in `memory/session-handoff.md`, then runs
+`scripts/handoff.sh ready`.
 
 When the turn ends, Coban checks the notes and refreshes the tasks, sheep,
 owner asks, inbox, and project status from live state. It then starts a fresh
 Claude Code session in the same pane with a resume prompt. If an owner exchange
-was saved in `.cache/handoff-exchange.txt`, the new session quotes it first.
+was saved in `.cache/handoff-exchange.txt`, the new session quotes it first. An
+automatic handoff saves the message that reached the threshold and its reply.
 
 The sidebar shows handoff progress and any failure reason. `Ctrl-b K` (or `k`)
 retries a fresh handoff immediately. For details, see `.cache/handoff.log`.

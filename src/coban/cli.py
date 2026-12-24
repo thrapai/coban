@@ -1183,18 +1183,30 @@ def handoff_transition(
 ) -> None:
     """Run handoff steps from workspace helpers."""
     c = ctx()
-    if action in ("prepare", "automatic"):
-        if prompt := HandoffService.prepare(c, automatic=action == "automatic"):
-            typer.echo(prompt)
-    elif action == "ready":
-        say(HandoffService.ready(c))
-    elif action == "on-stop":
+    owner_prompt = None
+    if action in ("automatic", "on-stop"):
         try:
             payload = json.load(sys.stdin)
         except ValueError:
-            payload = {}
-        path = payload.get("transcript_path") if isinstance(payload, dict) else None
-        HandoffService.on_stop(c, Path(path) if isinstance(path, str) and path else None)
+            payload = None
+        if isinstance(payload, dict):
+            path = payload.get("transcript_path")
+            if isinstance(path, str) and path:
+                transcript = Path(path)
+            value = payload.get("prompt")
+            if isinstance(value, str) and value.strip():
+                owner_prompt = value
+    if action in ("prepare", "automatic"):
+        if prompt := HandoffService.prepare(
+            c, automatic=action == "automatic", transcript=transcript, owner_prompt=owner_prompt,
+        ):
+            typer.echo(prompt)
+    elif action == "ready":
+        say(HandoffService.ready(c))
+    elif action == "stage" and transcript is not None:
+        HandoffService.stage_exchange(c, transcript)
+    elif action == "on-stop":
+        HandoffService.on_stop(c, transcript)
     elif action == "restart":
         HandoffService.restart(c, expected=expected, transcript=transcript)
     else:
