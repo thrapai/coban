@@ -1,0 +1,10 @@
+runtime: codex
+kind: permission
+command: null
+path: src/app.py
+approve_keys: []
+options:
+  - "1. Yes, proceed (y)"
+  - "2. No, and tell Codex what to do differently (esc)"
+once_option: "1. Yes, proceed (y)"
+no_option: "2. No, and tell Codex what to do differently (esc)"

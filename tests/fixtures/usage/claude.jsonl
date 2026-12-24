@@ -1,0 +1,7 @@
+{"type":"user","timestamp":"2026-11-02T12:00:00Z","message":{"id":"user-1","model":"ignored","usage":{"input_tokens":999,"output_tokens":999}}}
+{"type":"assistant","timestamp":"2026-11-02T12:01:00Z","uuid":"record-1","message":{"id":"msg-1","model":"claude-opus","usage":{"input_tokens":10,"output_tokens":5,"cache_read_input_tokens":20,"cache_creation_input_tokens":3}}}
+{"type":"assistant","timestamp":"2026-11-02T12:01:00Z","uuid":"record-2","message":{"id":"msg-1","model":"claude-opus","usage":{"input_tokens":10,"output_tokens":5,"cache_read_input_tokens":20,"cache_creation_input_tokens":3}}}
+{"type":"assistant","timestamp":"2026-11-02T12:01:01Z","uuid":"record-3","message":{"id":"msg-1","model":"claude-opus","usage":{"input_tokens":10,"output_tokens":7,"cache_read_input_tokens":20,"cache_creation_input_tokens":3}}}
+not valid json
+{"type":"assistant","timestamp":"2026-11-03T10:00:00Z","message":{"id":"msg-2","model":"claude-sonnet","usage":{"input_tokens":2,"output_tokens":9,"cache_read_input_tokens":4,"cache_creation_input_tokens":0}}}
+{"type":"assistant","timestamp":"2026-11-03T10:01:00Z","message":{"id":"msg-3","model":"claude-opus","usage":{"input_tokens":1,"output_tokens":1,"cache_read_input_tokens":0,"cache_creation_input_tokens":1}}}

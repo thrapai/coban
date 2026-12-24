@@ -1,0 +1,13 @@
+Command
+──────────────────────────────────────────────────────────────────────────────────────
+
+Requesting permission for:
+   echo first
+echo second
+
+Run this command?
+> 1. Yes, run command
+  2. No, cancel
+
+  ↑/↓ Navigate · tab Amend · ctrl+g edit/expand command
+esc to cancel                                    accept-edits · Gemini 4 Neon · medium

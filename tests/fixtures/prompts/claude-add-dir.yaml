@@ -1,0 +1,10 @@
+runtime: claude
+kind: trust
+command: null
+path: /home/owner/coban-ws/.coban
+approve_keys: []
+options:
+  - "No, exit"
+  - "Yes, add it"
+once_option: null
+no_option: "No, exit"

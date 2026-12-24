@@ -1,0 +1,4 @@
+{"type":"session_meta","payload":{"id":"01a1a71b-a0d2-7622-bf08-c2214f16cf1d"}}
+{"type":"response_item","payload":{"role":"user","content":[{"type":"input_text","text":"coban-run-session:a5883dce-59eb-4d5a-929e-e5c14c8c3f86"}]}}
+{"type":"turn_context","payload":{"model":"gpt-test"}}
+{"type":"event_msg","timestamp":"2026-11-04T15:10:00Z","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":100,"output_tokens":10,"cached_input_tokens":40}}}}

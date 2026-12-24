@@ -1,0 +1,107 @@
+# Çoban workspace.
+name: {{name}}
+projects_dir: ~/.coban/projects   # where project clones live (outside this repo)
+worktrees_dir: ~/.coban/worktrees # where sheep work (also outside this repo)
+max_parallel: 4                  # active workers and reviewers; workers waiting for review don't count
+ownership: auto                  # auto: claim unowned files on edit | strict | off
+
+projects: []                     # managed by `coban project add`
+
+profiles:
+  codex: {runtime: codex, effort: medium}
+  claude: {runtime: claude, effort: medium, efforts: [medium, high]}
+
+defaults:
+  worker: codex
+  reviewer: claude
+
+# Bubi approves matching commands once after checking paths against the worktree.
+prompts:
+  policy: approvals.md
+  read: [cat, head, tail, sed -n, wc, cut, sort, uniq, grep, ls, rg, find, jq, diff,
+         git status, git show, git log, git diff, git ls-files, git rev-parse,
+         date, echo]
+  approve:
+    - git --help
+    - git --version
+    - python --help
+    - python --version
+    - python3 --help
+    - python3 --version
+    - uv --help
+    - uv --version
+    - npm --help
+    - npm --version
+    - node --help
+    - node --version
+    - pytest --help
+    - pytest --version
+    - ruff --help
+    - ruff --version
+    - ty --help
+    - ty --version
+    - uv run pytest
+    - uv run coverage run -m pytest
+    - uv run ruff check
+    - uv run ty check
+    - uv run bandit
+    - uv run coverage report
+    - python -m pytest
+    - python3 -m pytest
+    - uv run python -m pytest
+    - uv run python3 -m pytest
+    - pytest
+    - npm test
+    - npm run
+    - 'python :script.py'
+    - 'python3 :script.py'
+    - 'uv run python :script.py'
+    - 'uv run python3 :script.py'
+    - coban ask
+    - coban task done
+    - coban review approve
+    - coban review request-changes
+    - coban memory add
+  deny: [git push, git reset --hard, git clean, rm -rf]
+  ask: [sudo, curl, wget, docker]
+
+review:
+  enabled: true
+  reviewer: reviewer             # default reviewer agent
+  max_rounds: 3                  # change rounds before Çoban is asked
+
+merge:
+  strategy: local                # local: merge into target | pr: push + gh pr create
+  mode: ff                       # ff: fast-forward only | merge: create a merge commit
+  auto: false                    # merge as soon as a review approves
+
+bubi:
+  interval: 15s                  # how often Bubi checks
+  idle_after: 3m                 # quiet this long with work left → nudge
+  max_nudges: 3                  # then block the task and tell Çoban
+  max_runtime: 90m               # then interrupt...
+  grace: 2m                      # ...and stop if still going after this
+  prompt_reminder_after: 2m      # bark again if the same prompt is still on screen
+  stuck_after: 3m                # bark once when Codex stays stuck reconnecting or at capacity
+  ask_reminder_after: 15m        # remind Çoban of unanswered questions
+  on_limit: stop                 # stop | escalate (only tell Çoban)
+
+remote_control:
+  coban: false                   # opt in to driving Çoban from claude.ai or your phone
+  sheep: false                   # opt in for Claude Code sheep
+
+coban:
+  model: null                    # model for your Çoban session (null = your default)
+
+ui:
+  panel: true
+  # owner_asks: false
+  # handoff: false
+  # handoff_tokens: 200000
+  # panel_usage: false
+  # panel_bell: true
+
+# Any other CLI agent, no code needed:
+# runtimes:
+#   gemini:
+#     command: gemini -m {model} -i "$(cat {prompt_file})"

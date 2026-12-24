@@ -1,0 +1,10 @@
+runtime: codex
+kind: trust
+command: null
+approve_keys: []
+options:
+  - "1. Review hooks"
+  - "2. Trust all and continue"
+  - "3. Continue without trusting (hooks won't run)"
+once_option: null
+no_option: "3. Continue without trusting (hooks won't run)"

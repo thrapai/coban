@@ -1,0 +1,14 @@
+runtime: codex
+kind: permission
+command: "uv run pytest -q tests/test_unit.py -k 'bubi_reexec or bubi_does_not_loop or install_stamp_ignores or bubi_decide or bubi_launch_fails'"
+command_alternates:
+  - "uv run pytest -q tests/test_unit.py -k 'bubi_reexec or bubi_does_not_loop or install_stamp_ignores or bubi_decide orbubi_launch_fails'"
+  - "uv run pytest -q tests/test_unit.py -k 'bubi_reexec or bubi_does_not_loop or install_stamp_ignores or bubi_decide or\nbubi_launch_fails'"
+approve_keys:
+  - "y"
+options:
+  - "1. Yes, proceed (y)"
+  - "2. Yes, and don't ask again for commands that start with `git commit` (p)"
+  - "3. No, and tell Codex what to do differently (esc)"
+once_option: "1. Yes, proceed (y)"
+no_option: "3. No, and tell Codex what to do differently (esc)"

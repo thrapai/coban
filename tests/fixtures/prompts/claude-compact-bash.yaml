@@ -1,0 +1,13 @@
+runtime: claude
+kind: permission
+command: "sed -n '/CLI and MCP surface/,/^## [A-Z]/p' docs/design/runtime-profiles.md"
+command_alternates:
+  - "sed -n '/CLI and MCP surface/,/^## [A-Z]/p' docs/design/runtime-profiles.md"
+  - "sed -n '/CLI and MCP surface/,/^## [A-Z]/p' docs/design/runtime-profiles.md"
+approve_keys:
+  - "1"
+  - "Enter"
+options:
+  - "1. Yes"
+once_option: "1. Yes"
+no_option: null

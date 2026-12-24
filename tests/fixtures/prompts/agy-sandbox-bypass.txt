@@ -1,0 +1,4 @@
+🔓 Allow sandbox bypass for command execution?
+> 1. Yes, allow once
+  2. No, cancel
+esc to cancel                                    accept-edits · Gemini 4 Neon · medium

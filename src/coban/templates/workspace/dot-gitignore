@@ -1,0 +1,6 @@
+.coban/
+# Generated output
+.cache/
+# Owner inbox and task attachments
+scratch/*
+!scratch/README.md

@@ -1,0 +1,10 @@
+runtime: claude
+kind: trust
+command: null
+path: /home/owner/example-repo
+approve_keys: []
+options:
+  - "No, exit"
+  - "Yes, I trust this folder"
+once_option: null
+no_option: "No, exit"

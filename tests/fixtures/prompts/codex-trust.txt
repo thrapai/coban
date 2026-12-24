@@ -1,0 +1,8 @@
+Trust this folder?
+
+/home/user/project
+
+› 1. Yes, I trust this folder
+  2. No, exit
+
+Press enter to continue

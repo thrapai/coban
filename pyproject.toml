@@ -1,0 +1,92 @@
+[project]
+name = "coban"
+version = "0.1.0"
+description = "A shepherd for your AI coding agents: one workspace, many projects, your agents, your rules."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+]
+dependencies = [
+    "typer>=0.12",
+    "pydantic>=2.6",
+    "pyyaml>=6",
+    "ruamel.yaml>=0.18",
+    "pathspec>=0.12",
+    "rich>=13",
+    "mcp>=1.2",
+    "textual>=8.2.8",
+]
+
+[project.scripts]
+coban = "coban.cli:main"
+
+[project.optional-dependencies]
+shot = ["playwright>=1.48,<2"]
+
+[project.urls]
+Homepage = "https://github.com/thrapai/coban"
+Repository = "https://github.com/thrapai/coban"
+Issues = "https://github.com/thrapai/coban/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/coban", "README.md", "LICENSE", "SECURITY.md", "pyproject.toml"]
+exclude = ["**/.claude", "**/.coban-task", "**/.venv", "**/__pycache__"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/coban"]
+
+[dependency-groups]
+dev = [
+    "bandit[toml]>=1.8",
+    "coverage[toml]>=7.17.2",
+    "pre-commit>=4",
+    "pytest>=8",
+    "ruff>=0.17",
+    "ty>=0.0.99",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "DTZ", "G"]
+
+[tool.ty.src]
+include = ["src"]
+
+[tool.ty.analysis]
+# MCP 1.x fallback; MCP 2.x leaves this module without FastMCP.
+replace-imports-with-any = ["mcp.server.fastmcp"]
+# MCP 1.x does not provide the preferred MCP 2.x entry point.
+allowed-unresolved-imports = ["mcp.server.mcpserver"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["e2e: end-to-end tests that need tmux"]
+
+[tool.coverage.run]
+source = ["src/coban"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.bandit]
+# CI uses -ll for medium severity and above; these low-severity checks are out of scope.
+# Subprocess use is intentional; executable lookup and token-like literals are not findings here.
+skips = ["B603", "B404", "B607", "B606", "B105"]

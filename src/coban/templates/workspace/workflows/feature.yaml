@@ -1,0 +1,18 @@
+# Starter example. Replace the agents and steps with the roles your project needs.
+description: Build a feature, then test it
+steps:
+  - id: build
+    agent: backend
+    title: "Build: {goal}"
+    body: |
+      Goal: {goal}
+
+      Implement it with tests.
+  - id: test
+    agent: qa
+    title: "Test: {goal}"
+    after: [build]
+    body: |
+      Goal: {goal}
+
+      The feature was just merged. Verify it end to end and add missing tests.

@@ -1,0 +1,45 @@
+
+   ▄▄▄▄▄▄  ▄▄     ▄▄ ▄▄▄▄▄▄▄ ▄▄▄    ▄▄   ┌──────────────────────────────────────────────────────────┐
+  ██╔═══██╗██║    ██║██╔════╝████╗  ██║  │ >_ Qwen Code (v0.30.3)                                   │
+  ██║   ██║██║ █╗ ██║█████╗  ██╔██╗ ██║  │                                                          │
+  ██║▄▄ ██║██║███╗██║██╔══╝  ██║╚██╗██║  │ API Key | qwen4-35b (/model to change)                   │
+  ╚██████╔╝╚███╔███╔╝███████╗██║ ╚████║  │ /tmp/claude-1000/s/000605956929/scratchpad/qtest         │
+   ╚══▀▀═╝  ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝  └──────────────────────────────────────────────────────────┘
+
+  Tips: You can run any shell commands from Qwen Code using ! (e.g. !ls).
+  ●︎ Read context files: ~/.qwen/output-language.md
+
+  > Run the shell command: python3 -c "print(1+1)" and tell me the output.                                                                                    
+
+  ∴︎ Thought briefly (click or ctrl+o to expand)
+  ? Shell python3 -c "print(1+1)" (Run a quick Python arithmetic check) ←
+
+     python3 -c "print(1+1)"
+
+   Allow execution of: 'python3'?
+
+   › 1. Yes, allow once
+     2. Always allow run 'python3 *' commands in this project
+     3. Always allow run 'python3 *' commands for this user
+     4. No, suggest changes (esc)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ⠏ Waiting for user confirmation...

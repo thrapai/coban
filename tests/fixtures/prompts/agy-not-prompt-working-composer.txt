@@ -1,0 +1,17 @@
+Command
+──────────────────────────────────────────────────────────────────────────────────────
+
+Requesting permission for:
+   env -u COBAN_OUTBOX uv run pytest -q -m "not e2e"
+
+Run this command?
+> 1. Yes, run command
+  2. No, cancel
+
+  ↑/↓ Navigate · tab Amend · ctrl+g edit/expand command
+esc to cancel                                    accept-edits · Gemini 4 Neon · medium
+⠋ Thinking... (4s)
+──────────────────────────────────────────────────────────────────────────────────────
+> Accept-edits mode: file edits auto-approved (shift+tab to cycle)
+──────────────────────────────────────────────────────────────────────────────────────
+esc to cancel                                    accept-edits · Gemini 4 Neon · medium

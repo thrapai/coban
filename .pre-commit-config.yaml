@@ -1,0 +1,30 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      - id: ruff-check
+        files: ^(src|tests)/
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: uv run ty check src
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: bandit
+        name: bandit
+        entry: uv run bandit -c pyproject.toml -r src -ll
+        language: system
+        pass_filenames: false
+        always_run: true
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        # The workspace template contains an unrendered {{name}} placeholder.
+        exclude: ^src/coban/templates/workspace/coban\.yaml$
+      - id: check-toml
+      - id: check-merge-conflict

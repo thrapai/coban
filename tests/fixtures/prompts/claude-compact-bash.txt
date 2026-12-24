@@ -1,0 +1,8 @@
+ Bash command
+ Run shell command
+╌╌╌╌╌╌╌╌
+ sed -n '/CLI and MCP surface/,/^## [A-Z]/p' docs/design/runtime-profiles.md
+╌╌╌╌╌╌╌╌
+ │ sed command contains operations that require explicit approval (...)
+ Do you want to proceed?
+ ❯ 1. Yes

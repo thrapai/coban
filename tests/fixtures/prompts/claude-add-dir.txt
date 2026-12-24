@@ -1,0 +1,10 @@
+Adding a new directory:
+
+/home/owner/coban-ws/.coban
+
+This session hasn't worked here before. Is this a directory you created or one you trust?
+
+❯ No, exit
+  Yes, add it
+
+Enter to confirm · Esc to cancel

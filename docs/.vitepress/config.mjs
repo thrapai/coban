@@ -1,0 +1,61 @@
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  title: 'coban',
+  description: 'Run coding agents in parallel from one workspace.',
+  base: '/coban/',
+  srcExclude: ['design/**'],
+  lang: 'en-US',
+  appearance: 'dark',
+  cleanUrls: true,
+  lastUpdated: true,
+  markdown: {
+    config(md) {
+      md.core.ruler.after('inline', 'coban-github-links', (state) => {
+        for (const token of state.tokens) {
+          if (token.type !== 'inline') continue
+          for (const child of token.children ?? []) {
+            if (child.type !== 'link_open') continue
+            const href = child.attrGet('href')
+            const match = href?.match(/^(?:\.\.\/)+(.+)$|^(?:\.\/)?design\/(.+)$/)
+            const target = match?.[1] ?? (match && `design/${match[2]}`)
+            if (target) child.attrSet('href', `https://github.com/thrapai/coban/blob/master/${target}`)
+          }
+        }
+      })
+    },
+  },
+  head: [['link', { rel: 'icon', href: '/coban/assets/favicon.svg' }]],
+  themeConfig: {
+    logo: '/assets/coban-mark.svg',
+    siteTitle: 'coban',
+    search: { provider: 'local' },
+    nav: [
+      { text: 'Usage', link: '/usage' },
+      { text: 'Configuration', link: '/configuration' },
+      { text: 'Runtimes', link: '/runtimes' },
+      { text: 'Panel', link: '/panel' },
+      { text: 'Troubleshooting', link: '/troubleshooting' },
+      { text: 'Development', link: '/development' },
+    ],
+    sidebar: [
+      {
+        text: 'Guides',
+        items: [
+          { text: 'Usage', link: '/usage' },
+          { text: 'Configuration', link: '/configuration' },
+          { text: 'Agents', link: '/agents' },
+          { text: 'Runtimes', link: '/runtimes' },
+          { text: 'Panel', link: '/panel' },
+          { text: 'Troubleshooting', link: '/troubleshooting' },
+          { text: 'Development', link: '/development' },
+        ],
+      },
+    ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/thrapai/coban' }],
+    footer: {
+      message: 'MIT licence',
+      copyright: '<a href="https://github.com/thrapai/coban">GitHub</a> · <a href="https://github.com/thrapai/coban/issues">Issues</a>',
+    },
+  },
+})

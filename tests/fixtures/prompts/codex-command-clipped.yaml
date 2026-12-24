@@ -1,0 +1,10 @@
+runtime: codex
+kind: permission
+command: null
+approve_keys: []
+options:
+  - "1. Yes, proceed (y)"
+  - "2. Yes, and don't ask again for commands that start with `git status` (p)"
+  - "3. No, and tell Codex what to do differently (esc)"
+once_option: "1. Yes, proceed (y)"
+no_option: "3. No, and tell Codex what to do differently (esc)"

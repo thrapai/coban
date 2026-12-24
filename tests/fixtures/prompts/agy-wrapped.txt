@@ -1,0 +1,27 @@
+
+      ▄▀▀▄        Antigravity CLI 1.5.27
+     ▀▀▀▀▀▀       <email> (Google AI Pro)
+    ▀▀▀▀▀▀▀▀      Gemini 4 Hydrogen (Low)
+   ▄▀▀    ▀▀▄     <workdir>
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> Run the requested tests.
+
+Command
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+Requesting permission for:
+   uv run pytest -q tests/test_a.py tests/test_ui_runtime_prompt_permissions_with_wrapped_command_and_rules.py
+tests/test_b.py
+
+Run this command?
+> 1. Yes, run command
+  2. Yes, and always allow in this conversation for commands that start with 'uv run pytest -q tests/test_a.py
+ tests/test_ui_runtime_prompt_permissions_with_wrapped_command_and_rules.py tests/test_b.py'
+  3. Yes, and always allow for commands that start with 'uv run pytest -q tests/test_a.py tests/test_ui_runtim
+e_prompt_permissions_with_wrapped_command_and_rules.py tests/test_b.py' (Persist to settings.json)
+  4. No, cancel
+
+  ↑/↓ Navigate · tab Amend · ctrl+g edit/expand command
+esc to cancel                                                           accept-edits · Gemini 4 Hydrogen · low

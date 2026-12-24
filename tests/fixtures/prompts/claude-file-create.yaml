@@ -1,0 +1,11 @@
+runtime: claude
+kind: permission
+command: null
+path: src/new_module.py
+approve_keys: []
+options:
+  - "1. Yes"
+  - "2. Yes, allow all edits during this session"
+  - "3. No"
+once_option: "1. Yes"
+no_option: "3. No"

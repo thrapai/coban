@@ -1,0 +1,16 @@
+runtime: claude
+kind: permission
+command: "uv run pytest -q tests/test_unit.py -k 'test_alpha or test_beta' tests/test_extra.py"
+command_alternates:
+  - "uv run pytest -q tests/test_unit.py -k 'test_alpha or test_beta'tests/test_extra.py"
+  - "uv run pytest -q tests/test_unit.py -k 'test_alpha or test_beta'\ntests/test_extra.py"
+terminal_wrap: true
+approve_keys:
+  - "1"
+  - "Enter"
+options:
+  - "1. Yes"
+  - "2. Yes, and don't ask again for: uv run pytest *"
+  - "3. No"
+once_option: "1. Yes"
+no_option: "3. No"

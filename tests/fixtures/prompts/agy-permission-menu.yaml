@@ -1,0 +1,12 @@
+runtime: agy
+kind: permission
+command: "curl -sI https://example.com -o head2.txt"
+approve_keys:
+  - "1"
+options:
+  - "1. Yes, run command"
+  - "2. Yes, and always allow in this conversation for commands that start with 'curl -sI https://example.com -o\nhead2.txt'"
+  - "3. Yes, and always allow for commands that start with 'curl -sI https://example.com -o head2.txt' (Persist\nto settings.json)"
+  - "4. No, cancel"
+once_option: "1. Yes, run command"
+no_option: "4. No, cancel"

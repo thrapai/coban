@@ -1,0 +1,14 @@
+runtime: codex
+kind: permission
+command: "git commit -m 'feat(api): add endpoint'"
+command_alternates:
+  - "git commit -m 'feat(api): add endpoint'"
+  - "git commit -m 'feat(api): add endpoint'"
+approve_keys:
+  - "y"
+options:
+  - "1. Yes, proceed (y)"
+  - "2. Yes, and don't ask again for commands that start with `git commit` (p)"
+  - "3. No, and tell Codex what to do differently (esc)"
+once_option: "1. Yes, proceed (y)"
+no_option: "3. No, and tell Codex what to do differently (esc)"

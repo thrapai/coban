@@ -1,0 +1,20 @@
+{"type":"user","message":{"role":"user","content":"An older question."}}
+{"type":"assistant","message":{"id":"older","content":[{"type":"text","text":"An older answer."}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"  Can you check the sample?\nKeep this wording: café.  "}]}}
+{"type":"assistant","message":{"id":"tool","content":[{"type":"text","text":"I’ll check."},{"type":"tool_use","id":"read","name":"Read","input":{}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"read","content":"tool output"}]}}
+{"type":"system","subtype":"compact_boundary"}
+{"type":"user","isCompactSummary":true,"message":{"role":"user","content":"Compaction summary."}}
+{"type":"user","isMeta":true,"message":{"role":"user","content":"Hook output."}}
+{"type":"user","message":{"role":"user","content":"<system-reminder>Remember the hook output.</system-reminder>"}}
+{"type":"assistant","message":{"id":"reply","content":[{"type":"thinking","thinking":"Internal reasoning."},{"type":"text","text":"  The sample passed.\n\nTwo checks ran.  "}]}}
+{"type":"assistant","message":{"id":"reply","content":[{"type":"text","text":"Done ✓"}]}}
+{"type":"assistant","message":{"id":"cleanup","content":[{"type":"tool_use","id":"cleanup","name":"Bash","input":{}}]}}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"cleanup","content":"cleanup output"}]}}
+{"type":"user","message":{"role":"user","content":"<local-command-caveat>Command caveat.</local-command-caveat>"}}
+{"type":"user","message":{"role":"user","content":"<command-name>/status</command-name>"}}
+{"type":"user","message":{"role":"user","content":"<local-command-stdout>command output</local-command-stdout>"}}
+{"type":"system","subtype":"compact_boundary"}
+{"type":"user","isCompactSummary":true,"message":{"role":"user","content":"A later summary."}}
+{"type":"user","message":{"role":"user","content":"🧹 Handoff before /clear: save the handoff."}}
+{"type":"assistant","message":{"id":"handoff","content":[{"type":"text","text":"Handoff saved."}]}}

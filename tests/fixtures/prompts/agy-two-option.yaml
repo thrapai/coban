@@ -1,0 +1,10 @@
+runtime: agy
+kind: permission
+command: 'env -u COBAN_OUTBOX uv run pytest -q -m "not e2e"'
+approve_keys:
+  - "1"
+options:
+  - "1. Yes, run command"
+  - "2. No, cancel"
+once_option: "1. Yes, run command"
+no_option: "2. No, cancel"

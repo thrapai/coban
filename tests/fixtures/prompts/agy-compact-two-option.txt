@@ -1,0 +1,7 @@
+Requesting permission for:
+   env -u COBAN_OUTBOX uv run pytest -q -m "not e2e" tests/test_sidebar.py
+tests/test_report.py
+
+Run this command?
+> 1. Yes, run command
+  2. No, cancel

@@ -1,0 +1,15 @@
+runtime: claude
+kind: permission
+command: "git commit -m 'feat(api): add endpoint'"
+command_alternates:
+  - "git commit -m 'feat(api): add endpoint'"
+  - "git commit -m 'feat(api): add endpoint'"
+approve_keys:
+  - "1"
+  - "Enter"
+options:
+  - "1. Yes"
+  - "2. Yes, and don't ask again for: git commit"
+  - "3. No"
+once_option: "1. Yes"
+no_option: "3. No"

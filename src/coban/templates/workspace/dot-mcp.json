@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "coban": { "command": "coban", "args": ["mcp"] }
+  }
+}

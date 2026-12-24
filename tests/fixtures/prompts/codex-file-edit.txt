@@ -1,0 +1,9 @@
+Would you like to apply the following changes to src/app.py?
+
+  - old_value = 1
+  + old_value = 2
+
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do differently (esc)
+
+Press enter to confirm or esc to cancel

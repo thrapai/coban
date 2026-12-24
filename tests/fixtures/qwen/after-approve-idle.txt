@@ -1,0 +1,45 @@
+
+   ▄▄▄▄▄▄  ▄▄     ▄▄ ▄▄▄▄▄▄▄ ▄▄▄    ▄▄   ┌──────────────────────────────────────────────────────────┐
+  ██╔═══██╗██║    ██║██╔════╝████╗  ██║  │ >_ Qwen Code (v0.30.3)                                   │
+  ██║   ██║██║ █╗ ██║█████╗  ██╔██╗ ██║  │                                                          │
+  ██║▄▄ ██║██║███╗██║██╔══╝  ██║╚██╗██║  │ API Key | qwen4-35b (/model to change)                   │
+  ╚██████╔╝╚███╔███╔╝███████╗██║ ╚████║  │ /tmp/claude-1000/s/000605956929/scratchpad/qtest         │
+   ╚══▀▀═╝  ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝  └──────────────────────────────────────────────────────────┘
+
+  Tips: You can run any shell commands from Qwen Code using ! (e.g. !ls).
+  ●︎ Read context files: ~/.qwen/output-language.md
+
+  > Run the shell command: python3 -c "print(1+1)" and tell me the output.                                                                                    
+
+  › Ran python3 -c "print(1+1)" (Run a quick Python arithmetic check) · Thought for 55ms · click to expand
+
+  ◆︎ The output is 2.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  > nothing for now
+  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────── auto-accept edits (shift + tab to cycle) ──
+  ➜ qtest · git:(master) · qwen4-35b · 262.1k Context 4.4% used

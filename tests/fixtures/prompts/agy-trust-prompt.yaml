@@ -1,0 +1,9 @@
+runtime: agy
+kind: trust
+command: null
+approve_keys: []
+options:
+  - "Yes, I trust this folder"
+  - "No, exit"
+once_option: null
+no_option: "No, exit"

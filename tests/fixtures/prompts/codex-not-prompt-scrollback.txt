@@ -1,0 +1,13 @@
+Would you like to run the following command?
+
+Reason: The worktree index is outside the sandbox.
+
+  $ git commit -m 'feat(api): add endpoint'
+
+› 1. Yes, proceed (y)
+  2. Yes, and don't ask again for commands that start with `git commit` (p)
+  3. No, and tell Codex what to do differently (esc)
+
+Press enter to confirm or esc to cancel
+Tests passed
+❯

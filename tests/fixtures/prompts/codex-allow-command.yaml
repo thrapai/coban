@@ -1,0 +1,14 @@
+runtime: codex
+kind: permission
+command: "uv run pytest -q"
+command_alternates:
+  - "uv run pytest -q"
+  - "uv run pytest -q"
+approve_keys:
+  - "y"
+options:
+  - "1. Yes, proceed (y)"
+  - "2. Yes, and don't ask again for commands that start with `uv run pytest` (p)"
+  - "3. No, and tell Codex what to do differently (esc)"
+once_option: "1. Yes, proceed (y)"
+no_option: "3. No, and tell Codex what to do differently (esc)"

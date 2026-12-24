@@ -1,0 +1,57 @@
+  then.
+
+  Owner asks are now built into coban (T-453 merged):
+  - Your 11 open asks carried over.
+  - CLAUDE.md, my memory and the workspace scripts now use coban ask-owner.
+  - The old scripts/owner-asks.py only keeps this chat's prompt hook working until Çoban restarts.
+
+  New ask, A-615: please reconnect /mcp. The coban connection in this chat is the old one: it rejects the new models: field in the agent files, so editing tasks through it fails and I'm
+  using the CLI. This replaces A-601.
+
+  Two small coban problems I hit along the way:
+  - --owns a,b,c on the command line saves one comma-joined entry instead of three paths. I told the T-458 sheep which three files it owns.
+  - There's no way to add a file to a running task's owned files.
+
+  I'll make tasks for both later.
+
+✻ Crunched for 3m 22s · done 3:20 PM
+
+❯ /mcp
+  ⎿  Reconnected to coban.
+
+❯ reconnected MCP
+
+  Called coban 2 times
+
+● MCP is back up and task edits work again, and A-615 is closed. Correction: T-454's reviewer also runs on agy, not Claude as I said earlier, since it has no agy model set and gets
+  agy's default. · summary
+
+● Answered Claude's questions:
+  ⎿  · Correction: a task's runtime setting applies to its reviewer too, not just the worker. So when T-454 (the sidebar) restarts on agy, its review would also run on agy, not on
+     Claude as I said before. Which do you want? → Worker on agy, review on Claude
+
+  Called coban 3 times, ran 1 shell command
+
+● Untangling the task order. The stopped sidebar task is still holding cli.py, which blocks the new reviewer-runtime task. Checking it has no work in it before I cancel it and start it
+  again fresh.
+
+  Called MCP, ran 1 shell command
+
+● Nothing in it. Cancelling T-454 and recreating it with the same spec.
+
+  Searched for 1 pattern, called coban, ran 2 shell commands
+
+● Background command "Wait for the next inbox message from sheep or Bubi" completed (exit code 0)
+
+● Reading 1 file, calling coban, running 1 shell command…
+  ⎿  $ coban task edit T-460 --body "$(cat /tmp/claude-0000/s/000000000000/scratchpad/sample-xx.md)" 2>&1 | tail -1 && coban dispatch T-460 2>&1 | tail -2; P=$(tmux list-panes -a -F
+     '#{window_name} #{pane_id} #{pane_current_command}' | awk '$1=="coban" && $3 ~ /claude|node/ {print $2; exit}'); echo "pan…
+
+✢ Lollygagging… (1m 18s · ↓ 6.6k tokens)
+  ⎿  Tip: Esc twice to rewind the code, the conversation or both to an earlier point
+                                                                                                                                                 ✔ Update installed · Restart to update
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── Çoban ─
+❯ 
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Opus 5.5 · 5h 34% · week 47% · context 33%
+  ⏵⏵ auto mode on (shift+tab to cycle) · esc to interrupt

@@ -1,0 +1,10 @@
+runtime: codex
+kind: trust
+command: null
+path: /home/user/project
+approve_keys: []
+options:
+  - "1. Yes, I trust this folder"
+  - "2. No, exit"
+once_option: null
+no_option: "2. No, exit"

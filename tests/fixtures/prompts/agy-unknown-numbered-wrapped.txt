@@ -1,0 +1,6 @@
+Choose an account
+> 1. Personal account for this
+conversation
+  2. Work
+↑/↓ Navigate · enter Confirm
+esc to cancel

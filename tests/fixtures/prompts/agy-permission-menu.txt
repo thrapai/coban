@@ -1,0 +1,28 @@
+
+      ▄▀▀▄        Antigravity CLI 1.5.27
+     ▀▀▀▀▀▀       <email> (Google AI Pro)
+    ▀▀▀▀▀▀▀▀      Gemini 4 Hydrogen (Low)
+   ▄▀▀    ▀▀▄     <workdir>
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> Run the shell command: curl -sI https://example.com -o head2.txt. Do nothing else.
+
+● Ran (curl -sI https://example.com -o head2.txt) (ctrl+o to expand)
+
+Command
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+Requesting permission for:
+   curl -sI https://example.com -o head2.txt
+
+Run this command?
+> 1. Yes, run command
+  2. Yes, and always allow in this conversation for commands that start with 'curl -sI https://example.com -o
+head2.txt'
+  3. Yes, and always allow for commands that start with 'curl -sI https://example.com -o head2.txt' (Persist
+to settings.json)
+  4. No, cancel
+
+  ↑/↓ Navigate · tab Amend · ctrl+g edit/expand command
+esc to cancel                                                           accept-edits · Gemini 4 Hydrogen · low

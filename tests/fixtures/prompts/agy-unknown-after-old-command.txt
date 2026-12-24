@@ -1,0 +1,7 @@
+Run this command?
+1. Yes, run command
+2. No, cancel
+─────
+> 1. Personal
+  2. Work
+esc to cancel

@@ -1,0 +1,11 @@
+runtime: agy
+kind: permission
+command: null
+path: /shared/settings.json
+approve_keys: []
+options:
+  - "1. Allow once"
+  - "2. Always allow"
+  - "3. Deny"
+once_option: "1. Allow once"
+no_option: "3. Deny"

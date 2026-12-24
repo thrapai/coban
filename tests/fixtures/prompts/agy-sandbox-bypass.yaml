@@ -1,0 +1,9 @@
+runtime: agy
+kind: permission
+command: null
+approve_keys: []
+options:
+  - "1. Yes, allow once"
+  - "2. No, cancel"
+once_option: "1. Yes, allow once"
+no_option: "2. No, cancel"

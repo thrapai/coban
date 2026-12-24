@@ -1,0 +1,22 @@
+
+      ▄▀▀▄        Antigravity CLI 1.5.27
+     ▀▀▀▀▀▀       <email> (Google AI Pro)
+    ▀▀▀▀▀▀▀▀      Gemini 4 Hydrogen (Low)
+   ▄▀▀    ▀▀▄     <workdir>
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> Read the shared settings file.
+
+File access
+────────────────────────────────────────────────────────────
+
+File access outside workspace
+   /shared/settings.json
+
+> 1. Allow once
+  2. Always allow
+  3. Deny
+
+  ↑/↓ Navigate · enter Confirm
+esc to cancel                                                           accept-edits · Gemini 4 Hydrogen · low

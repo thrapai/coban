@@ -1,0 +1,12 @@
+File access
+────────────────────────────────────────────────────────────
+
+File access to /shared/settings.json is outside the workspace
+
+> 1. Allow once
+  2. Always allow access to files in /shared for this
+conversation
+  3. Deny
+
+  ↑/↓ Navigate · enter Confirm
+esc to cancel                                                           accept-edits · Gemini 4 Hydrogen · low

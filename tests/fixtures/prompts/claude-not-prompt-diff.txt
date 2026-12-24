@@ -1,0 +1,5 @@
++ Allow command?
++ Do you want to proceed?
++ ❯ 1. Yes
+Tests passed
+❯

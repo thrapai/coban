@@ -1,0 +1,14 @@
+Quick safety check:
+
+Is this a project you created or one you trust?
+
+/home/user/project
+
+Claude Code will be able to read, write, and execute files in this folder.
+
+❯ No, exit
+  Yes, I trust this folder
+
+Enter to confirm · Esc to cancel
+Working now
+❯

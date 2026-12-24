@@ -1,0 +1,5 @@
+Choose an account
+> 1. Personal
+  2. Work
+⠋ Thinking... (4s)
+esc to cancel

@@ -1,0 +1,16 @@
+runtime: claude
+kind: permission
+command: 'git grep -n -e "--lines" -- src tests docs'
+command_alternates:
+  - 'git grep -n -e "--lines" -- src tests docs'
+  - 'git grep -n -e "--lines" -- src tests docs'
+approve_keys:
+  - "1"
+  - "Enter"
+options:
+  - "1. Yes"
+  - "2. Yes, and don't ask again for: git grep *"
+  - "3. Yes, and switch to auto mode · auto mode handles these prompts for you"
+  - "4. No"
+once_option: "1. Yes"
+no_option: "4. No"

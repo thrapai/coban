@@ -1,0 +1,17 @@
+runtime: claude
+kind: permission
+command: "uv run pytest -q tests/test_unit.py -k 'bubi_reexec or bubi_does_not_loop or install_stamp_ignores or bubi_decide or bubi_launch_fails'"
+command_alternates:
+  - "uv run pytest -q tests/test_unit.py -k 'bubi_reexec or bubi_does_not_loop or install_stamp_ignores or bubi_decide orbubi_launch_fails'"
+  - "uv run pytest -q tests/test_unit.py -k 'bubi_reexec or bubi_does_not_loop or install_stamp_ignores or bubi_decide or\nbubi_launch_fails'"
+terminal_wrap: false
+approve_keys:
+  - "1"
+  - "Enter"
+options:
+  - "1. Yes"
+  - "2. Yes, and don't ask again for: git commit"
+  - "3. Yes, and switch to auto mode · auto mode handles these prompts for you"
+  - "4. No"
+once_option: "1. Yes"
+no_option: "4. No"

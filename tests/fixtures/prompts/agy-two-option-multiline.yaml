@@ -1,0 +1,14 @@
+runtime: agy
+kind: permission
+command: "echo first echo second"
+command_alternates:
+  - "echo firstecho second"
+  - "echo first\necho second"
+terminal_wrap: false
+approve_keys:
+  - "1"
+options:
+  - "1. Yes, run command"
+  - "2. No, cancel"
+once_option: "1. Yes, run command"
+no_option: "2. No, cancel"

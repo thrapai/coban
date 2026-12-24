@@ -1,0 +1,10 @@
+runtime: claude
+kind: permission
+command: null
+approve_keys: []
+options:
+  - "1. Use this and all future MCP servers in this project"
+  - "2. Use this MCP server"
+  - "3. Continue without using this MCP server"
+once_option: "2. Use this MCP server"
+no_option: "3. Continue without using this MCP server"

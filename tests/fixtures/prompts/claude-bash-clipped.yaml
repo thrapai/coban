@@ -1,0 +1,10 @@
+runtime: claude
+kind: permission
+command: null
+approve_keys: []
+options:
+  - "1. Yes"
+  - "2. Yes, and don't ask again for: git status"
+  - "3. No"
+once_option: "1. Yes"
+no_option: "3. No"
