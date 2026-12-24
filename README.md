@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/coban-logo-dark.svg">
-  <img alt="coban" src="docs/assets/coban-logo-light.svg" width="320">
-</picture>
+<img alt="coban" src="docs/assets/coban-logo-tile.svg" width="320">
 
 # Çoban
 
