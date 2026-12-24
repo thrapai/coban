@@ -1,9 +1,7 @@
 name: Deploy docs
 
 on:
-  push:
-    branches: [master]
-    paths: [docs/**]
+  # Restore the push trigger when GitHub Pages is enabled.
   workflow_dispatch:
 
 permissions:

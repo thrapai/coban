@@ -690,9 +690,10 @@ def test_sheep_cli_rejects_other_commands(
     monkeypatch.setenv("COBAN_OUTBOX", "")
     monkeypatch.setenv("COBAN_WORKSPACE", str(tmp_path / "absent"))
     monkeypatch.chdir(tmp_path)
+    before = set(tmp_path.iterdir())
 
     result = CliRunner().invoke(app, args)
 
     assert result.exit_code == 2, result.output
     assert "is limited to" in result.output
-    assert list(tmp_path.iterdir()) == [tmp_path / "gitconfig"]
+    assert set(tmp_path.iterdir()) == before

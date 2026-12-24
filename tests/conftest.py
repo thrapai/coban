@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from coban import gitops
+from coban import cli, gitops
 from coban.core.context import Ctx
 from coban.workspace import init_workspace
 
@@ -27,19 +27,32 @@ def requires_loopback() -> None:
 
 
 @pytest.fixture(autouse=True)
-def isolated_env(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
-    """Keep tests isolated from the live flock and user Git configuration."""
+def isolated_env(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[None]:
+    """Keep tests independent of the live flock, user configuration and terminal."""
     if "host_temp_file" in request.fixturenames and not Path("/tmp").is_dir():
         pytest.skip("Nested runtime sandbox tests need the host /tmp directory")
+    home = tmp_path_factory.mktemp("home")
+    # Keep commit identity available while allowing tests to configure user.name and user.email explicitly.
     for k, v in {
         "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "t@example.com",
         "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "t@example.com",
-        "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig"),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "HOME": str(home),
+        "XDG_CONFIG_HOME": str(home / ".config"),
         "CLAUDE_CONFIG_DIR": str(tmp_path / "claude-config"),
         "CODEX_HOME": str(tmp_path / "codex-home"),
+        "COLUMNS": "240",
+        "TERM": "xterm",
     }.items():
         monkeypatch.setenv(k, v)
-    (tmp_path / "gitconfig").write_text("[init]\n\tdefaultBranch = main\n")
+    monkeypatch.delenv("GIT_CONFIG_GLOBAL", raising=False)
+    (home / ".gitconfig").write_text("[init]\n\tdefaultBranch = main\n")
+    # Let the CLI consoles read the fixture's COLUMNS even if Rich cached a width during import.
+    monkeypatch.setattr(cli.console, "_width", None)
+    monkeypatch.setattr(cli.err, "_width", None)
     if any((parent / ".git").exists() for parent in tmp_path.parents):
         # A sheep's TMPDIR lives under its checkout. Stop discovery at pytest's temp root.
         ceiling = str(tmp_path.parent)
@@ -50,8 +63,6 @@ def isolated_env(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 
         monkeypatch.setattr(gitops, "_git_env", isolated_git_env)
         monkeypatch.setenv("GIT_CEILING_DIRECTORIES", ceiling)
-        # Rich reads COLUMNS independently of CliRunner's terminal width.
-        monkeypatch.setenv("COLUMNS", "240")
     for name in ("COBAN_OUTBOX", "COBAN_RUN", "COBAN_TASK", "COBAN_WORKSPACE"):
         monkeypatch.delenv(name, raising=False)
     sock = f"coban-test-{uuid.uuid4().hex[:8]}"
