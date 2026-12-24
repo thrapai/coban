@@ -9,8 +9,6 @@ Run coding agents in parallel from one Claude Code session, with a Git worktree 
 You talk to **Çoban**, the Claude Code session that plans and assigns work.
 **Sheep** do the work, each on its own branch and in its own worktree.
 **Bubi**, Çoban’s watchdog, nudges idle sheep and alerts you when a task needs attention.
-In Albanian, *çoban* means herdsman.
-
 ## Requirements
 
 - Linux or WSL2, Bash, Git, tmux, Python 3.11+, and uv.
@@ -78,7 +76,7 @@ starts the reviewer if they pass. Once review clears the task, you can ask
 
 ## Project status
 
-Coban is an early-stage, single-maintainer project. Codex Remote Control is
+Coban is an early-stage project. Codex Remote Control is
 experimental. Report bugs with `coban report bug` (or use [GitHub Issues](https://github.com/thrapai/coban/issues))
 with your OS, CLI versions and steps to reproduce. See [known issues](https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue)
 before filing a report.

@@ -19,4 +19,3 @@ New to Çoban? Start with [Getting started](getting-started.md).
 | Check known issues | [Known issues](https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue) |
 | Set up GitHub PRs safely | [GitHub and gh](github.md) |
 | Contribute, find a service owner or run checks | [Development](development.md), [service ownership](development.md#service-ownership) |
-| Explore proposed scheduled and ops tasks | [Scheduling design (not implemented)](design/scheduling.md) |

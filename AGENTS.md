@@ -71,5 +71,7 @@ Bubi, a watchdog, keeps them moving. State lives in SQLite; tasks are mirrored t
   Diagnostics use lazy module loggers and never log full user content or tool
   payloads. Hook stdout stays protocol-only. Redaction is a separate, later task.
 - Ruff uses width 120 and rules `E W F I UP B C4 DTZ G`; do not reformat as part of lint fixes.
-- Use the contributor tooling listed in `STYLE_AUDIT.md` step 25. Scope tooling
-  changes to the task's owned files.
+- Use `uv run ruff check src tests`, `uv run ty check src`, `uv run pytest -q`,
+  `uv run coverage run -m pytest -q`, `uv run coverage report`,
+  `uv run bandit -c pyproject.toml -r src -ll`, and `uv run pre-commit install`.
+  Scope tooling changes to the task's owned files.
