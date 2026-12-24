@@ -1,9 +1,11 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thrapai/coban/master/docs/assets/coban-logo-dark.svg">
-  <img alt="coban" src="https://raw.githubusercontent.com/thrapai/coban/master/docs/assets/coban-logo-light.svg" width="320">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/coban-logo-dark.svg">
+  <img alt="coban" src="docs/assets/coban-logo-light.svg" width="320">
 </picture>
 
 # Çoban
+
+Early preview: expect rough edges. See [known issues](docs/known-issues.md).
 
 Run coding agents in parallel from one Claude Code session, with a Git worktree for each task.
 
@@ -35,6 +37,7 @@ uv tool install git+https://github.com/thrapai/coban
 coban init ~/coban-ws
 cd ~/coban-ws
 coban up
+coban doctor  # fix any FAIL before continuing
 ```
 
 `coban init` creates a local Git workspace for your configuration, agents and
@@ -80,9 +83,9 @@ starts the reviewer if they pass. Once review clears the task, you can ask
 ## Project status
 
 Coban is an early-stage, single-maintainer project. Codex Remote Control is
-experimental.
-Report bugs in [GitHub Issues](https://github.com/thrapai/coban/issues) with your
-OS, CLI versions and steps to reproduce.
+experimental. Report bugs with `coban report bug` (or use [GitHub Issues](https://github.com/thrapai/coban/issues))
+with your OS, CLI versions and steps to reproduce. See [known issues](docs/known-issues.md)
+before filing a report.
 
 ## Safety and disclaimers
 

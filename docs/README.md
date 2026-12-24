@@ -16,5 +16,6 @@ New to Çoban? Start with [installation and setup](../README.md#quick-start).
 | Capture preview screenshots for a task | [Capture screenshots](design/shot.md) |
 | Inspect token usage | [Token usage](usage.md#token-usage) |
 | Report a bug or idea | [Reporting bugs and ideas](usage.md#reporting-bugs-and-ideas) |
+| Check known issues | [Known issues](known-issues.md) |
 | Contribute, find a service owner or run checks | [Development](development.md), [service ownership](development.md#service-ownership) |
 | Explore proposed scheduled and ops tasks | [Scheduling design (not implemented)](design/scheduling.md) |
