@@ -32,7 +32,8 @@ def isolated_env(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Iterator[None]:
     """Keep tests independent of the live flock, user configuration and terminal."""
-    if "host_temp_file" in request.fixturenames and not Path("/tmp").is_dir():
+    uses_host_tools = "host_temp_file" in request.fixturenames
+    if uses_host_tools and not Path("/tmp").is_dir():
         pytest.skip("Nested runtime sandbox tests need the host /tmp directory")
     home = tmp_path_factory.mktemp("home")
     # Keep commit identity available while allowing tests to configure user.name and user.email explicitly.
@@ -40,7 +41,6 @@ def isolated_env(
         "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "t@example.com",
         "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "t@example.com",
         "GIT_CONFIG_NOSYSTEM": "1",
-        "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
         "CLAUDE_CONFIG_DIR": str(tmp_path / "claude-config"),
         "CODEX_HOME": str(tmp_path / "codex-home"),
@@ -48,8 +48,14 @@ def isolated_env(
         "TERM": "xterm",
     }.items():
         monkeypatch.setenv(k, v)
-    monkeypatch.delenv("GIT_CONFIG_GLOBAL", raising=False)
-    (home / ".gitconfig").write_text("[init]\n\tdefaultBranch = main\n")
+    git_config = home / ".gitconfig"
+    git_config.write_text("[init]\n\tdefaultBranch = main\n")
+    if uses_host_tools:
+        # Runtime sandbox probes discover installed tools relative to the host home.
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(git_config))
+    else:
+        monkeypatch.setenv("HOME", str(home))
+        monkeypatch.delenv("GIT_CONFIG_GLOBAL", raising=False)
     # Let the CLI consoles read the fixture's COLUMNS even if Rich cached a width during import.
     monkeypatch.setattr(cli.console, "_width", None)
     monkeypatch.setattr(cli.err, "_width", None)

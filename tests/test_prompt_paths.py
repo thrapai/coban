@@ -142,7 +142,9 @@ def test_read_commands_and_redirections(command: str, tmp_path: Path) -> None:
     "tmux list-clients -F '#(touch /tmp/bad)'",
     "tmux list-clients ';' run-shell 'touch /tmp/bad'",
 ])
-def test_unsafe_commands_ask(command: str, tmp_path: Path) -> None:
+def test_unsafe_commands_ask(command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    if command == 'echo x > ~/.bashrc':
+        monkeypatch.setenv("HOME", "/coban-test-home")
     (tmp_path / 'link').symlink_to('/etc/passwd')
     rules = PromptRules(read=[*PromptRules().read, "diff", "rg", "find", "jq"])
     decision = PromptService.match(command, rules, cwd=tmp_path,
