@@ -29,5 +29,6 @@ sheep may work in the wrong worktree path. Check its path and changes before rev
 
 ## Owner questions with grouped choices
 
-An owner question with several grouped choices allows only one recommended option in
-total. Choose that option, then answer any remaining groups as needed.
+An owner question with several grouped choices is rejected if more than one question
+has a recommended option. Mark one option as recommended and put the other
+recommendations in the question text, or send separate asks.

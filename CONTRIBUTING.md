@@ -21,7 +21,7 @@ keys, tokens, private workspace contents or full agent prompts.
 
 1. Read the [development guide](docs/development.md) and [AGENTS.md](AGENTS.md).
 2. Branch from `master`.
-3. Make one concern per pull request. Use a Conventional Commit title, such as
+3. Keep each pull request to one concern. Use a Conventional Commit title, such as
    `docs(readme): clarify setup`.
 4. Run the checks in the [development guide](docs/development.md#checks) before
    pushing.
@@ -37,14 +37,19 @@ Use a Coban workspace to work on Coban itself:
 ```sh
 git clone https://github.com/thrapai/coban.git ~/src/coban
 uv tool install --reinstall ~/src/coban
+cd ~/coban-ws
 coban project add ~/src/coban
 ```
 
-Ask Çoban for Coban changes like any other project. After a task merges, reinstall
+Ask Çoban for Coban changes like any other project. After a task merges, update the
+clone's `master` if the change landed through a GitHub pull request. Then reinstall
 from the clone and restart Bubi:
 
 ```sh
+cd ~/src/coban
+git pull --ff-only origin master
 uv tool install --reinstall ~/src/coban
+cd ~/coban-ws
 coban up --restart
 ```
 
