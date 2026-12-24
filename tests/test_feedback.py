@@ -90,12 +90,15 @@ def report_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transpor
     ("ghp_example1234567890", "[redacted]"),
     ("0123456789abcdef0123456789abcdef", "[redacted]"),
     ("h3C2fd1SZUoK0YL8dA9f1XuP6g3sK2Tf", "[redacted]"),
+    ("q7Zp-V3xK9_mT2bLw8RsYc4NdJ6fHgA1uEoXiQ5tBvM", "[redacted]"),
+    ("q7Zp+V3xK9/mT2bLw8RsYc4NdJ6fHgA1uEoXiQ5tBvM=", "[redacted]"),
     ("-----BEGIN PRIVATE KEY-----\nkey material\n-----END PRIVATE KEY-----", "[redacted]"),
     ("secret-project", "project-1"),
     (SSH_PROJECT_URL, "project-1"),
     ("{home}/src/secret-project/subdir", "project-1/subdir"),
     ("~/src/secret-project/subdir", "project-1/subdir"),
     ('File "/x/lib/python3.12/site-packages/coban/core/sheep/service.py", line 12', None),
+    ("/Users/example/Python3/site-packages/coban/service.py", None),
     ("test_delete_rejects_target_used_by_run", None),
 ])
 def test_report_redacts_every_field(report_environment: Path, original: str, replacement: str | None) -> None:

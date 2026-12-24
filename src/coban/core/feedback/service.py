@@ -40,8 +40,14 @@ _SECRET = (
     r"|\beyJ[\w-]+(?:\.[\w-]+){1,2}\b"
 )
 _EMAIL = r"\b[\w.+%-]+@[\w.-]+\.[a-z]{2,}\b"
+_BASE64_CHAR = r"[A-Za-z0-9_+/-]"
 # shortcut: unlabeled tokens use a conservative heuristic, add explicit patterns for new credential formats.
-_OPAQUE = r"(?<![\w-])(?:[a-f0-9]{32,}|(?=[a-z0-9]*[a-z])(?=[a-z0-9]*[0-9])[a-z0-9]{32,})(?![\w-])"
+_OPAQUE = (
+    # Keep slash-prefixed paths out of the mixed-case match.
+    rf"(?-i:(?<![\w+/-])(?!/)(?={_BASE64_CHAR}*[A-Z])(?={_BASE64_CHAR}*[a-z])(?={_BASE64_CHAR}*[0-9])"
+    rf"{_BASE64_CHAR}{{32,}}={{0,2}}(?![\w+/-]))"
+    r"|(?<![\w-])(?:[a-f0-9]{32,}|(?=[a-z0-9]*[a-z])(?=[a-z0-9]*[0-9])[a-z0-9]{32,})(?![\w-])"
+)
 _CONTROL = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 _VERSION = re.compile(r"\b\d+(?:\.\d+)+(?:[a-z]\d*|-[a-zA-Z0-9.]+)?\b")
 _GITHUB_REPO = re.compile(r"https://github\.com/([a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+)/?")
