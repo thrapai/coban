@@ -25,6 +25,7 @@ from coban.core.context import Ctx
 from coban.core.dispatch.service import DispatchService
 from coban.core.doctor.service import DoctorService
 from coban.core.errors import UserInputError
+from coban.core.feedback.service import FeedbackService, ReportKind
 from coban.core.handoff.service import HANDOFF_REL_PATH, HandoffService
 from coban.core.hooks.models import HookResult
 from coban.core.hooks.service import HookService
@@ -159,6 +160,57 @@ def doctor(
                     typer.echo(f"    {check.fix}")
     if report.fail:
         raise typer.Exit(1)
+
+
+@app.command()
+def report(
+    kind: Annotated[ReportKind | None, typer.Argument(help="Kind of feedback about Coban.")] = None,
+    title: Annotated[str | None, typer.Option(help="Issue title.")] = None,
+    description: Annotated[str | None, typer.Option(help="Issue description. Use - to read stdin.")] = None,
+    happened: Annotated[str | None, typer.Option(help="What happened in a bug report.")] = None,
+    expected: Annotated[str | None, typer.Option(help="What you expected in a bug report.")] = None,
+    steps: Annotated[str | None, typer.Option(help="Steps to reproduce a bug.")] = None,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Print only. Omit kind for just the environment.")] = False,
+) -> None:
+    """Preview and optionally file feedback in Coban's GitHub repository."""
+    if kind is None:
+        if dry_run and all(value is None for value in (title, description, happened, expected, steps)):
+            typer.echo(FeedbackService.environment())
+            return
+        raise UserInputError("Choose a report kind: bug, feature or question.")
+    from_stdin = description == "-"
+    if from_stdin:
+        description = sys.stdin.read()
+
+    def field(value: str | None, label: str) -> str:
+        return value if value is not None else typer.prompt(label, hide_input=True)
+
+    draft = FeedbackService.draft(
+        kind,
+        field(title, "Title"),
+        field(description, "Description"),
+        field(happened, "What happened") if kind == ReportKind.BUG else "",
+        field(expected, "What was expected") if kind == ReportKind.BUG else "",
+        field(steps, "Steps to reproduce") if kind == ReportKind.BUG else "",
+    )
+    typer.echo(f"{draft.title}\n\n{draft.body}")
+    if dry_run:
+        return
+    prompt = f"Continue to GitHub for {draft.repository}?"
+    if from_stdin:
+        typer.echo(f"{prompt} [y/N] ", nl=False)
+        try:
+            with Path("/dev/tty").open() as terminal:
+                confirmed = terminal.readline().strip().lower() in {"y", "yes"}
+        except OSError:
+            raise UserInputError("Confirmation needs a terminal when the description comes from stdin.") from None
+        if not confirmed:
+            raise typer.Abort()
+    else:
+        typer.confirm(prompt, abort=True)
+    submission = FeedbackService.submit(draft)
+    typer.echo(submission.url)
+    FeedbackService.open_form(submission)
 
 
 @app.command()

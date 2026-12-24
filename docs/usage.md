@@ -309,3 +309,29 @@ for retention rules. The MCP equivalents are `list_scratch` and `clean_scratch`.
 For agent, workflow, memory and permission setup, see the
 [configuration guide](configuration.md). See the [documentation index](README.md)
 for other guides, or run `coban --help` and a subcommand's `--help` for CLI options.
+
+## Reporting bugs and ideas
+
+Use `coban report bug`, `coban report feature` or `coban report question` for feedback
+about Coban itself. You can also ask Çoban to draft a report and show it to you.
+
+```sh
+coban report bug --title "Bubi misses an idle sheep" \
+  --description "Bubi missed an idle sheep after a restart." \
+  --happened "The sheep kept waiting." --expected "Bubi nudges the sheep." \
+  --steps "Restart Bubi while a sheep is idle."
+```
+
+The report includes tool versions, configured profiles and the names of doctor checks.
+Prompted fields are hidden as you type. Review the full redacted draft before
+confirming. Avoid pasting transcripts, task bodies, code, or credentials into the
+input fields.
+
+After confirmation, Coban uses an authenticated GitHub CLI to create the issue. If
+`gh` is unavailable or signed out, Coban gives you a prefilled GitHub form and opens it
+when a browser is available. You submit the form on GitHub.
+
+Use `--dry-run` to print the draft only, or `coban report --dry-run` to print just the
+environment block for a GitHub issue form. Use `--description -` to read a multiline
+description from stdin. Supply the other fields as flags when piping text. Filing
+from stdin still needs a terminal for confirmation.

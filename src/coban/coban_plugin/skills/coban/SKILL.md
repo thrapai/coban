@@ -133,3 +133,15 @@ the task into its attachment directory. Keep secrets outside the workspace
 Delete inputs when the task is done, or use `clean_scratch` / `coban scratch clean`.
 Preview and ask for confirmation before cleanup. `list_scratch` / `coban scratch`
 shows sizes and ages.
+
+## Reporting Coban problems and ideas
+
+- When the owner hits a Coban problem or asks for a Coban change, offer to draft a
+  report via the `report` tool (`coban report bug|feature|question` on the CLI).
+  Ask for missing details and summarize the problem in your own words. Leave out
+  transcripts, task bodies, code and credentials.
+- Show the full redacted title and body, name the destination repository, and ask
+  the owner whether to proceed. File only after an explicit yes to that exact draft.
+- With MCP, repeat the same inputs with the preview's confirmation code after the
+  owner agrees. If the preview changes, show it and ask again. If you get a prefilled
+  form URL, share it so the owner can submit the issue on GitHub.

@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement to Coban
+labels: [enhancement]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe what you want Coban to do and how it would help.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: If relevant, paste the environment block from `coban report --dry-run` after reviewing it.

@@ -23,6 +23,7 @@ from coban.core.asks.service import AskService
 from coban.core.context import Ctx
 from coban.core.dispatch.service import DispatchService
 from coban.core.doctor.service import DoctorService
+from coban.core.feedback.service import FeedbackService, ReportKind
 from coban.core.handoff.service import HANDOFF_REL_PATH, HandoffService
 from coban.core.inbox.service import InboxService
 from coban.core.mcp.service import McpService, McpSession
@@ -101,6 +102,27 @@ def _c() -> Ctx:
 def doctor() -> str:
     """Check machine and workspace readiness and return grouped diagnostics and repair commands."""
     return json.dumps(asdict(DoctorService.check()), indent=2)
+
+
+@_tool
+def report(
+    kind: ReportKind, title: str, description: str, happened: str = "", expected: str = "", steps: str = "",
+    dry_run: bool = False, confirmation: str | None = None,
+) -> str:
+    """Draft feedback about Coban itself. For bugs, supply happened, expected and steps.
+
+    Show the owner the full title and body and ask for an explicit yes before calling again
+    with the same fields and the returned confirmation code. If a changed preview is returned,
+    show it and ask again. Dry runs only return the draft.
+    """
+    draft = FeedbackService.draft(kind, title, description, happened, expected, steps)
+    if dry_run:
+        return json.dumps({"status": "preview", **asdict(draft)})
+    if confirmation != draft.confirmation:
+        return json.dumps({"status": "confirmation_required", **asdict(draft), "confirmation": draft.confirmation})
+    submission = FeedbackService.submit(draft)
+    FeedbackService.open_form(submission)
+    return json.dumps(asdict(submission))
 
 
 @_tool
