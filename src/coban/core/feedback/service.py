@@ -41,10 +41,12 @@ _SECRET = (
 )
 _EMAIL = r"\b[\w.+%-]+@[\w.-]+\.[a-z]{2,}\b"
 _BASE64_CHAR = r"[A-Za-z0-9_+/-]"
+_ALPHANUMERIC = r"[A-Za-z0-9]"
 # shortcut: unlabeled tokens use a conservative heuristic, add explicit patterns for new credential formats.
 _OPAQUE = (
-    # Keep slash-prefixed paths out of the mixed-case match.
-    rf"(?-i:(?<![\w+/-])(?!/)(?={_BASE64_CHAR}*[A-Z])(?={_BASE64_CHAR}*[a-z])(?={_BASE64_CHAR}*[0-9])"
+    # Keep slash-prefixed paths out and require all three character classes in one segment.
+    rf"(?-i:(?<![\w+/-])(?!/)(?={_BASE64_CHAR}*(?<!{_ALPHANUMERIC})"
+    rf"(?={_ALPHANUMERIC}*[A-Z])(?={_ALPHANUMERIC}*[a-z])(?={_ALPHANUMERIC}*[0-9]){_ALPHANUMERIC}{{12,}})"
     rf"{_BASE64_CHAR}{{32,}}={{0,2}}(?![\w+/-]))"
     r"|(?<![\w-])(?:[a-f0-9]{32,}|(?=[a-z0-9]*[a-z])(?=[a-z0-9]*[0-9])[a-z0-9]{32,})(?![\w-])"
 )

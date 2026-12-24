@@ -98,8 +98,15 @@ def report_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, transpor
     ("{home}/src/secret-project/subdir", "project-1/subdir"),
     ("~/src/secret-project/subdir", "project-1/subdir"),
     ('File "/x/lib/python3.12/site-packages/coban/core/sheep/service.py", line 12', None),
+    (
+        'File "{home}/.coban/worktrees/example-ws/web/T-606/src/coban/core/sheep/service.py", line 12',
+        'File "~/.coban/worktrees/example-ws/web/T-606/src/coban/core/sheep/service.py", line 12',
+    ),
     ("/Users/example/Python3/site-packages/coban/service.py", None),
+    ("coban/T-606-feat-report-coban-report-files-bugs-and", None),
     ("test_delete_rejects_target_used_by_run", None),
+    ("test_T47_delete_rejects_target_used_by_run", None),
+    ("https://github.com/example/Repo1/blob/main/src/coban/core/service.py", None),
 ])
 def test_report_redacts_every_field(report_environment: Path, original: str, replacement: str | None) -> None:
     original = original.format(home=report_environment)
