@@ -4,7 +4,6 @@ export default defineConfig({
   title: 'coban',
   description: 'Run coding agents in parallel from one workspace.',
   base: '/coban/',
-  srcExclude: ['design/**'],
   lang: 'en-US',
   appearance: 'dark',
   cleanUrls: true,
@@ -17,8 +16,8 @@ export default defineConfig({
           for (const child of token.children ?? []) {
             if (child.type !== 'link_open') continue
             const href = child.attrGet('href')
-            const match = href?.match(/^(?:\.\.\/)+(.+)$|^(?:\.\/)?design\/(.+)$/)
-            const target = match?.[1] ?? (match && `design/${match[2]}`)
+            const match = href?.match(/^(?:\.\.\/)+(.+)$/)
+            const target = match?.[1]
             if (target) child.attrSet('href', `https://github.com/thrapai/coban/blob/master/${target}`)
           }
         }
@@ -34,13 +33,14 @@ export default defineConfig({
       { text: 'Getting started', link: '/getting-started' },
       {
         text: 'Guides',
-        activeMatch: '/(usage|configuration|agents|runtimes|panel|github|troubleshooting)',
+        activeMatch: '/(usage|configuration|agents|runtimes|panel|github|troubleshooting|shot)',
         items: [
           { text: 'Usage', link: '/usage' },
           { text: 'Configuration', link: '/configuration' },
           { text: 'Agents', link: '/agents' },
           { text: 'Runtimes', link: '/runtimes' },
           { text: 'Panel', link: '/panel' },
+          { text: 'Screenshots', link: '/shot' },
           { text: 'GitHub and gh', link: '/github' },
           { text: 'Troubleshooting', link: '/troubleshooting' },
           { text: 'Contributing', link: 'https://github.com/thrapai/coban/blob/master/CONTRIBUTING.md' },

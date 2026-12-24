@@ -69,7 +69,7 @@ Use [project registration](usage.md#register-a-project) to add entries to
 | `setup` | `[]` | Shell commands run in each new worktree before the sheep starts. Reusing the worktree skips setup. Failures are recorded and shown to the sheep, which still starts. |
 | `checks` | `[]` | Shell commands run in order after submission. A failure skips the remaining checks and sends the task back for changes, subject to the round limit. |
 | `merge` | Inherit `merge.strategy` | Override the workspace strategy with `local` or `pr`. |
-| `preview` | Unset | Starts a local app on demand for [task screenshots](design/shot.md#host-setup). |
+| `preview` | Unset | Starts a local app on demand for [task screenshots](shot.md#host-setup). |
 
 Relative paths resolve from Coban's current directory. Use absolute paths or `~`
 for a consistent location.

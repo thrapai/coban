@@ -13,7 +13,7 @@ New to Çoban? Start with [Getting started](getting-started.md).
 | Pick a runtime for each agent role | [Agent files](agents.md), [runtimes](runtimes.md) |
 | Add a CLI runtime or Python runtime plugin | [Other CLIs](runtimes.md#any-other-cli), [plugins](runtimes.md#plugins) |
 | Watch the flock from a tmux pane | [Read-only side panel](panel.md) |
-| Capture preview screenshots for a task | [Capture screenshots](design/shot.md) |
+| Capture preview screenshots for a task | [Capture screenshots](shot.md) |
 | Inspect token usage | [Token usage](usage.md#token-usage) |
 | Report a bug or idea | [Reporting bugs and ideas](usage.md#reporting-bugs-and-ideas) |
 | Check known issues | [Known issues](https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue) |
