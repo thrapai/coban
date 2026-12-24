@@ -32,16 +32,22 @@ export default defineConfig({
     search: { provider: 'local' },
     nav: [
       { text: 'Getting started', link: '/getting-started' },
-      { text: 'Usage', link: '/usage' },
-      { text: 'Configuration', link: '/configuration' },
-      { text: 'Runtimes', link: '/runtimes' },
-      { text: 'Panel', link: '/panel' },
-      { text: 'Troubleshooting', link: '/troubleshooting' },
+      {
+        text: 'Guides',
+        activeMatch: '/(usage|configuration|agents|runtimes|panel|github|troubleshooting)',
+        items: [
+          { text: 'Usage', link: '/usage' },
+          { text: 'Configuration', link: '/configuration' },
+          { text: 'Agents', link: '/agents' },
+          { text: 'Runtimes', link: '/runtimes' },
+          { text: 'Panel', link: '/panel' },
+          { text: 'GitHub and gh', link: '/github' },
+          { text: 'Troubleshooting', link: '/troubleshooting' },
+          { text: 'Contributing', link: 'https://github.com/thrapai/coban/blob/master/CONTRIBUTING.md' },
+        ],
+      },
       { text: 'Development', link: '/development' },
-      { text: 'GitHub and gh', link: '/github' },
-      { text: 'Agents', link: '/agents' },
       { text: 'Known issues', link: 'https://github.com/thrapai/coban/issues?q=is%3Aissue+is%3Aopen+label%3Aknown-issue' },
-      { text: 'Contributing', link: 'https://github.com/thrapai/coban/blob/master/CONTRIBUTING.md' },
     ],
     sidebar: [
       {
