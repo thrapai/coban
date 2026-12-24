@@ -86,7 +86,7 @@ owner asks, inbox, and project status from live state. It then starts a fresh
 Claude Code session in the same pane with a resume prompt. If an owner exchange
 was saved in `.cache/handoff-exchange.txt`, the new session quotes it first.
 If an owner message triggers the threshold, the handoff saves that message and
-its reply. A Bubi wakeup keeps the last owner exchange.
+its reply. An inbox wakeup keeps the last owner exchange.
 
 The sidebar shows handoff progress and any failure reason. `Ctrl-b K` (or `k`)
 retries a fresh handoff immediately. For details, see `.cache/handoff.log`.

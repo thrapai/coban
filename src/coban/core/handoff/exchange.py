@@ -5,6 +5,7 @@ from pathlib import Path
 
 HANDOFF_PROMPT = "🧹 Handoff before restarting:"
 _LEGACY_HANDOFF_PROMPT = "🧹 Handoff before /clear:"
+_TASK_NOTIFICATION = "<task-notification>"
 _AUTOMATED_PROMPTS = (
     HANDOFF_PROMPT,
     _LEGACY_HANDOFF_PROMPT,
@@ -12,10 +13,11 @@ _AUTOMATED_PROMPTS = (
     "Resume from memory/session-handoff.md",
     "Resume from session-handoff memory",
     "Bubi has pending inbox items.",
+    _TASK_NOTIFICATION,
 )
 _INTERRUPT_MARKERS = ("[Request interrupted by user]", "[Request interrupted by user for tool use]")
 INJECTED_TEXT = (
-    "<system-reminder>", "<local-command-", "<command-", "<hook-", "<task-notification>",
+    "<system-reminder>", "<local-command-", "<command-", "<hook-", _TASK_NOTIFICATION,
     "<bash-input>", "<bash-stdout>", "<bash-stderr>",
 )
 
@@ -30,7 +32,7 @@ def _text_blocks(content: object) -> list[str]:
         ]
     else:
         return []
-    return [text for text in blocks if text.strip() and not text.lstrip().startswith(INJECTED_TEXT)]
+    return [text for text in blocks if text.strip()]
 
 
 def read_exchange(transcript: Path, *, owner_prompt: str | None = None) -> str:
@@ -55,10 +57,15 @@ def read_exchange(transcript: Path, *, owner_prompt: str | None = None) -> str:
                 or not isinstance(message := entry.get("message"), dict)
             ):
                 continue
+            role = entry.get("type")
             texts = _text_blocks(message.get("content"))
+            if role == "user" and any(text.lstrip().startswith(_TASK_NOTIFICATION) for text in texts):
+                # The inbox wait completion can start a turn of its own.
+                in_owner_turn = False
+            texts = [text for text in texts if not text.lstrip().startswith(INJECTED_TEXT)]
             if not texts:
                 continue
-            if entry.get("type") == "user":
+            if role == "user":
                 texts = [text for text in texts if text.strip() not in _INTERRUPT_MARKERS]
                 if not texts:
                     continue
@@ -70,7 +77,7 @@ def read_exchange(transcript: Path, *, owner_prompt: str | None = None) -> str:
                     owner = owner_text
                     reply = []
                     reply_id = None
-            elif entry.get("type") == "assistant" and in_owner_turn and message.get("model") != "<synthetic>":
+            elif role == "assistant" and in_owner_turn and message.get("model") != "<synthetic>":
                 message_id = message.get("id")
                 # Claude Code can log text blocks from one reply on separate lines.
                 if owner_prompt is None and (not message_id or message_id != reply_id):

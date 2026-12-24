@@ -166,8 +166,16 @@ def test_automatic_handoff_saves_the_threshold_turn(
 
 
 @pytest.mark.parametrize("automatic", [False, True])
+@pytest.mark.parametrize("wake_prompt", [
+    pytest.param(_WAKE_PROMPT, id="bubi-paste"),
+    pytest.param(
+        "<task-notification>\n<task-id>waiter</task-id>\n<status>completed</status>\n"
+        "<summary>Background command coban inbox wait completed</summary>\n</task-notification>",
+        id="inbox-wait-completion",
+    ),
+])
 def test_ready_skips_wake_turns_and_interrupt_markers(
-    workspace: Path, monkeypatch: pytest.MonkeyPatch, automatic: bool,
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, automatic: bool, wake_prompt: str,
 ) -> None:
     """Keep the owner's exchange when Claude logs a wake turn and an interrupt."""
     transcript = workspace / "transcript.jsonl"
@@ -177,7 +185,7 @@ def test_ready_skips_wake_turns_and_interrupt_markers(
             ("user", "Is the sample ready?"),
             ("assistant", "Yes, it passed."),
             ("user", "[Request interrupted by user]"),
-            ("user", _WAKE_PROMPT),
+            ("user", wake_prompt),
         )
     ))
 
@@ -185,7 +193,7 @@ def test_ready_skips_wake_turns_and_interrupt_markers(
         monkeypatch.setenv("COBAN_HANDOFF_TOKENS", "40")
         hook = subprocess.run(
             ["python3", str(workspace / "scripts/context-check.py")],
-            input=json.dumps({"prompt": _WAKE_PROMPT, "transcript_path": str(transcript)}),
+            input=json.dumps({"prompt": wake_prompt, "transcript_path": str(transcript)}),
             capture_output=True, text=True, timeout=5, check=True,
         )
         assert "Context is at 42 tokens (limit 40)." in hook.stdout
