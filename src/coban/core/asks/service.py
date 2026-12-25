@@ -61,9 +61,9 @@ def _choices(
         if len(matches) != 1:
             raise UserInputError("the recommended label must match exactly one option")
         selected = matches[0]
-    if sum(option.recommended or option is selected for option in all_options) > 1:
-        raise UserInputError("an owner ask can have at most one recommended option")
     for question in choices:
+        if sum(option.recommended or option is selected for option in question.options or []) > 1:
+            raise UserInputError("an owner ask question can have at most one recommended option")
         question.options = sorted(
             (option.model_copy(update={"recommended": True}) if option is selected else option
              for option in question.options or []),
