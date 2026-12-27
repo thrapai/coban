@@ -103,6 +103,19 @@ def test_group_options_answers_and_prompt_delivery(ctx: Ctx) -> None:
     assert not InboxService.prompt_context(ctx)
 
 
+def test_grouped_questions_can_each_mark_recommended(ctx: Ctx) -> None:
+    ask = AskService.add(ctx, "decide", "Pick release settings", "Settings for the sample release", questions=[
+        {"text": "Which channel?", "options": [
+            {"label": "Stable"}, {"label": "Preview", "recommended": True},
+        ]},
+        {"text": "Run smoke tests?", "options": [
+            {"label": "No"}, {"label": "Yes", "recommended": True},
+        ]},
+    ])
+    assert [option.display_label for option in ask.questions[0].options] == ["Preview (Recommended)", "Stable"]
+    assert [option.display_label for option in ask.questions[1].options] == ["Yes (Recommended)", "No"]
+
+
 @pytest.mark.parametrize(("options", "questions", "message"), [
     ([{"label": "Chat"}], None, "reserved"),
     ([{"label": "Yes"}, {"label": "yes"}], None, "unique"),
